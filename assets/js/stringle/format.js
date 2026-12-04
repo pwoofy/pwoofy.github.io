@@ -1,33 +1,40 @@
+import { D } from './bignum.js';
+
 const SUFFIXES = [
-  { value: 1e63, symbol: 'Vg' },
-  { value: 1e60, symbol: 'NoDe' },
-  { value: 1e57, symbol: 'OcDe' },
-  { value: 1e54, symbol: 'SpDe' },
-  { value: 1e51, symbol: 'SxDe' },
-  { value: 1e48, symbol: 'QiDe' },
-  { value: 1e45, symbol: 'QaDe' },
-  { value: 1e42, symbol: 'TDe' },
-  { value: 1e39, symbol: 'DDe' },
-  { value: 1e36, symbol: 'UDe' },
-  { value: 1e33, symbol: 'De' },
-  { value: 1e30, symbol: 'No' },
-  { value: 1e27, symbol: 'Oc' },
-  { value: 1e24, symbol: 'Sp' },
-  { value: 1e21, symbol: 'Sx' },
-  { value: 1e18, symbol: 'Qn' },
-  { value: 1e15, symbol: 'Qd' },
-  { value: 1e12, symbol: 'T' }
+  'T', 'qd', 'Qn', 'sx', 'Sp', 'O', 'N',
+  'de', 'Ud', 'DD', 'tdD', 'qdD', 'QnD', 'sxD', 'SpD', 'OcD', 'NvD',
+  'Vgn', 'UVg', 'DVg', 'TVg', 'qtV', 'QnV', 'SeV', 'SPG', 'OVG', 'NVG',
+  'TGN', 'UTG', 'DTG', 'tsTG', 'qtTG', 'QnTG', 'ssTG', 'SpTG', 'OcTG', 'NoTG',
+  'QdDR', 'uQDR', 'dQDR', 'tQDR', 'qdQDR', 'QnQDR', 'sxQDR', 'SpQDR', 'OQDDr', 'NQDDr',
+  'qQGNT', 'uQGNT', 'dQGNT', 'tQGNT', 'qdQGNT', 'QnQGNT', 'sxQGNT', 'SpQGNT', 'OQQGNT', 'NQQGNT',
+  'SXGNTL', 'USXGNTL', 'DSXGNTL', 'TSXGNTL', 'QTSXGNTL', 'QNSXGNTL', 'SXSXGNTL', 'SPSXGNTL', 'OSXGNTL', 'NVSXGNTL',
+  'SPTGNTL', 'USPTGNTL', 'DSPTGNTL', 'TSPTGNTL', 'QTSPTGNTL', 'QNSPTGNTL', 'SXSPTGNTL', 'SPSPTGNTL', 'OSPTGNTL', 'NVSPTGNTL',
+  'OTGNTL', 'UOTGNTL', 'DOTGNTL', 'TOTGNTL', 'QTOTGNTL', 'QNOTGNTL', 'SXOTGNTL', 'SPOTGNTL', 'OTOTGNTL', 'NVOTGNTL',
+  'NONGNTL', 'UNONGNTL', 'DNONGNTL', 'TNONGNTL', 'QTNONGNTL', 'QNNONGNTL', 'SXNONGNTL', 'SPNONGNTL', 'OTNONGNTL', 'NONONGNTL',
+  'CENT', 'UNCENT'
 ];
 
 export function formatNum(n) {
-  if (!Number.isFinite(n)) return '∞';
-  const abs = Math.abs(n);
-  if (abs < 1e12) return Math.floor(n).toLocaleString();
-  if (abs >= 1e66) return n.toExponential(2).replace('+', '');
-  for (const s of SUFFIXES) {
-    if (abs >= s.value) {
-      return `${(n / s.value).toFixed(2)}${s.symbol}`;
-    }
+  if (n === null || n === undefined) return '0';
+  if (typeof n === 'number' && !Number.isFinite(n)) return '∞';
+  const d = D(n);
+  if (d.isZero()) return '0';
+  const sign = d.m < 0 ? '-' : '';
+  const abs = d.abs();
+  if (abs.e < 12) {
+    return `${sign}${Math.floor(abs.toNumber()).toLocaleString()}`;
   }
-  return Math.floor(n).toLocaleString();
+  const tier = Math.floor(abs.e / 3) - 4;
+  if (tier >= SUFFIXES.length) {
+    return `${sign}${abs.m.toFixed(2)}e${abs.e}`;
+  }
+  const rem = abs.e - (tier + 4) * 3;
+  const scaled = abs.m * Math.pow(10, rem);
+  return `${sign}${scaled.toFixed(2)}${SUFFIXES[tier]}`;
+}
+
+export function formatMult(n) {
+  const d = D(n);
+  if (d.e >= 12) return formatNum(d);
+  return d.toNumber().toFixed(2);
 }

@@ -1,3 +1,4 @@
+import { D } from '../bignum.js';
 import { CHARSET, MAX_LENGTH, MUTATOR_CHARGES_BY_RARITY, SYNTH_TIERS, TRIALS } from '../data.js';
 import {
   buyMaxSynths,
@@ -14,10 +15,13 @@ import {
   getSynthTickCost,
   getSynthTickMult,
   getSynthTierMult,
+  isItemAutoOn,
   randomChar,
-  startTrial
+  setCategoryAuto,
+  startTrial,
+  toggleItemAuto
 } from '../engine.js';
-import { formatNum } from '../format.js';
+import { formatMult, formatNum } from '../format.js';
 import { saveState } from '../save.js';
 
 export function initMechanics(ctx) {
@@ -45,7 +49,9 @@ export function initMechanics(ctx) {
     synthEps: document.getElementById('synth-eps'),
     synthBoost: document.getElementById('synth-boost'),
     synthTickCost: document.getElementById('synth-tick-cost'),
+    synthTickAutoBtn: document.getElementById('synth-tick-auto-btn'),
     synthTickBtn: document.getElementById('synth-tick-btn'),
+    toggleAllSynthAutoBtn: document.getElementById('toggle-all-synth-auto'),
     buyMaxSynthBtn: document.getElementById('buy-max-synth-btn'),
     synthList: document.getElementById('synth-list'),
     trialsCount: document.getElementById('trials-count'),
@@ -184,32 +190,52 @@ export function initMechanics(ctx) {
 
   function renderSynths() {
     const state = ctx.getState();
+    const hasAuto = Boolean(state.autobuyers && state.autobuyers.autoSynths);
+    if (el.toggleAllSynthAutoBtn) {
+      const keys = [...SYNTH_TIERS.map((t) => `synth:${t.id}`), 'synth:tick'];
+      const anyOn = keys.some((k) => isItemAutoOn(state, k));
+      el.toggleAllSynthAutoBtn.classList.toggle('hidden', !hasAuto);
+      el.toggleAllSynthAutoBtn.textContent = anyOn ? 'auto: all off' : 'auto: all on';
+    }
     el.synthList.innerHTML = '';
+
     for (const t of SYNTH_TIERS) {
       const bought = state.synthBought[t.id] || 0;
       const cost = getSynthCost(t.id, bought);
       const mult = getSynthTierMult(state, t.id);
+      const autoKey = `synth:${t.id}`;
+      const autoOn = isItemAutoOn(state, autoKey);
 
       const row = document.createElement('div');
       row.className = 'list-row';
       row.innerHTML = `
         <div class="list-row-info">
           <span class="list-row-title synth-text">${t.name} <span class="dim" data-synth-amt="${t.id}">(${formatNum(state.synths[t.id] || 0)})</span></span>
-          <span class="list-row-sub">produces ${t.produces} // mult: <span data-synth-mult="${t.id}">×${mult.toFixed(2)}</span></span>
+          <span class="list-row-sub">produces ${t.produces} // mult: <span data-synth-mult="${t.id}">×${formatMult(mult)}</span></span>
         </div>
         <div class="list-row-right">
           <span class="cost-label" data-synth-cost="${t.id}">${formatNum(cost)} pts</span>
-          <button class="buy-btn" data-synth-buy="${t.id}" ${state.points >= cost ? '' : 'disabled'}>buy</button>
+          ${hasAuto ? `<button class="auto-mini-btn ${autoOn ? 'auto-on' : ''}">auto: ${autoOn ? 'on' : 'off'}</button>` : ''}
+          <button class="buy-btn" data-synth-buy="${t.id}" ${D(state.points).gte(cost) ? '' : 'disabled'}>buy</button>
         </div>
       `;
+
+      const autoBtn = row.querySelector('.auto-mini-btn');
+      if (autoBtn) {
+        autoBtn.addEventListener('click', () => {
+          toggleItemAuto(state, autoKey);
+          saveState(state);
+          renderSynths();
+        });
+      }
 
       row.querySelector('.buy-btn').addEventListener('click', () => {
         const currBought = state.synthBought[t.id] || 0;
         const currCost = getSynthCost(t.id, currBought);
-        if (state.points < currCost) return;
-        state.points -= currCost;
+        if (D(state.points).lt(currCost)) return;
+        state.points = D(state.points).sub(currCost);
         state.synthBought[t.id] = currBought + 1;
-        state.synths[t.id] = (state.synths[t.id] || 0) + 1;
+        state.synths[t.id] = D(state.synths[t.id] || 0).add(1);
         saveState(state);
         ctx.renderHeader();
         renderSynths();
@@ -226,12 +252,20 @@ export function initMechanics(ctx) {
     if ((state.prestigeUpgrades.synthesizers || 0) <= 0) return;
     el.synthEntropy.textContent = formatNum(state.entropy || 0);
     el.synthEps.textContent = `(+${formatNum(getEntropyPerSec(state))}/s)`;
-    el.synthBoost.textContent = `×${getEntropyBoost(state).toFixed(2)}`;
+    el.synthBoost.textContent = `×${formatMult(getEntropyBoost(state))}`;
 
     const tickCost = getSynthTickCost(state.synthTickLevel || 0);
     el.synthTickCost.textContent = `${formatNum(tickCost)} entropy`;
-    el.synthTickBtn.textContent = `tickspeed (×${getSynthTickMult(state).toFixed(2)})`;
-    el.synthTickBtn.disabled = (state.entropy || 0) < tickCost || state.activeTrial === 't_no_synths';
+    el.synthTickBtn.textContent = `tickspeed (×${formatMult(getSynthTickMult(state))})`;
+    el.synthTickBtn.disabled = D(state.entropy || 0).lt(tickCost) || state.activeTrial === 't_no_synths';
+
+    if (el.synthTickAutoBtn) {
+      const hasAuto = Boolean(state.autobuyers && state.autobuyers.autoSynths);
+      const tickAutoOn = isItemAutoOn(state, 'synth:tick');
+      el.synthTickAutoBtn.classList.toggle('hidden', !hasAuto);
+      el.synthTickAutoBtn.classList.toggle('auto-on', tickAutoOn);
+      el.synthTickAutoBtn.textContent = `auto: ${tickAutoOn ? 'on' : 'off'}`;
+    }
 
     for (const t of SYNTH_TIERS) {
       const amtEl = el.synthList.querySelector(`[data-synth-amt="${t.id}"]`);
@@ -240,9 +274,9 @@ export function initMechanics(ctx) {
       const btnEl = el.synthList.querySelector(`[data-synth-buy="${t.id}"]`);
       const cost = getSynthCost(t.id, state.synthBought[t.id] || 0);
       if (amtEl) amtEl.textContent = `(${formatNum(state.synths[t.id] || 0)})`;
-      if (multEl) multEl.textContent = `×${getSynthTierMult(state, t.id).toFixed(2)}`;
+      if (multEl) multEl.textContent = `×${formatMult(getSynthTierMult(state, t.id))}`;
       if (costEl) costEl.textContent = `${formatNum(cost)} pts`;
-      if (btnEl) btnEl.disabled = state.points < cost || state.activeTrial === 't_no_synths';
+      if (btnEl) btnEl.disabled = D(state.points).lt(cost) || state.activeTrial === 't_no_synths';
     }
   }
 
@@ -286,10 +320,10 @@ export function initMechanics(ctx) {
     const state = ctx.getState();
     if (mutatorSelected < 0) return;
     const cost = getEditCost();
-    if (state.points < cost) return;
+    if (D(state.points).lt(cost)) return;
     const idx = CHARSET.indexOf(mutatorChars[mutatorSelected]);
     if (idx === -1) return;
-    state.points -= cost;
+    state.points = D(state.points).sub(cost);
     mutatorChars[mutatorSelected] = CHARSET[(idx + delta + CHARSET.length) % CHARSET.length];
     mutatorEdits += 1;
     saveState(state);
@@ -311,8 +345,8 @@ export function initMechanics(ctx) {
     const ch = mutatorChars[mutatorSelected];
     if (!/[a-zA-Z]/.test(ch)) return;
     const cost = getEditCost();
-    if (state.points < cost) return;
-    state.points -= cost;
+    if (D(state.points).lt(cost)) return;
+    state.points = D(state.points).sub(cost);
     mutatorChars[mutatorSelected] = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
     mutatorEdits += 1;
     saveState(state);
@@ -324,8 +358,8 @@ export function initMechanics(ctx) {
     const state = ctx.getState();
     if (mutatorSelected < 0) return;
     const cost = getEditCost();
-    if (state.points < cost) return;
-    state.points -= cost;
+    if (D(state.points).lt(cost)) return;
+    state.points = D(state.points).sub(cost);
     mutatorChars[mutatorSelected] = randomChar(state);
     mutatorEdits += 1;
     saveState(state);
@@ -350,8 +384,8 @@ export function initMechanics(ctx) {
 
     const topRarity = res.matches[0].rarity;
     const chargeGain = Math.round((MUTATOR_CHARGES_BY_RARITY[topRarity] || 0) * getMutatorChargeMult(state));
-    state.points += res.totalEarned;
-    state.totalPointsEarned += res.totalEarned;
+    state.points = D(state.points).add(res.totalEarned);
+    state.totalPointsEarned = D(state.totalPointsEarned).add(res.totalEarned);
     state.mutationCharges = (state.mutationCharges || 0) + chargeGain;
 
     for (const m of res.matches) {
@@ -370,20 +404,42 @@ export function initMechanics(ctx) {
   el.synthTickBtn.addEventListener('click', () => {
     const state = ctx.getState();
     const cost = getSynthTickCost(state.synthTickLevel || 0);
-    if ((state.entropy || 0) < cost || state.activeTrial === 't_no_synths') return;
-    state.entropy -= cost;
+    if (D(state.entropy || 0).lt(cost) || state.activeTrial === 't_no_synths') return;
+    state.entropy = D(state.entropy || 0).sub(cost);
     state.synthTickLevel = (state.synthTickLevel || 0) + 1;
     saveState(state);
     updateSynthsInPlace();
   });
 
-  el.buyMaxSynthBtn.addEventListener('click', () => {
-    const state = ctx.getState();
-    if (buyMaxSynths(state)) {
+  if (el.synthTickAutoBtn) {
+    el.synthTickAutoBtn.addEventListener('click', () => {
+      const state = ctx.getState();
+      toggleItemAuto(state, 'synth:tick');
       saveState(state);
-      ctx.renderAll();
-    }
-  });
+      updateSynthsInPlace();
+    });
+  }
+
+  if (el.buyMaxSynthBtn) {
+    el.buyMaxSynthBtn.addEventListener('click', () => {
+      const state = ctx.getState();
+      if (buyMaxSynths(state)) {
+        saveState(state);
+        ctx.renderAll();
+      }
+    });
+  }
+
+  if (el.toggleAllSynthAutoBtn) {
+    el.toggleAllSynthAutoBtn.addEventListener('click', () => {
+      const state = ctx.getState();
+      const keys = [...SYNTH_TIERS.map((t) => `synth:${t.id}`), 'synth:tick'];
+      const anyOn = keys.some((k) => isItemAutoOn(state, k));
+      setCategoryAuto(state, keys, !anyOn);
+      saveState(state);
+      renderSynths();
+    });
+  }
 
   el.exitTrialBtn.addEventListener('click', () => {
     const state = ctx.getState();

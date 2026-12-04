@@ -1,5 +1,6 @@
+import { D } from '../bignum.js';
 import { MAX_LENGTH, RULES } from '../data.js';
-import { checkMilestones, ensureCompilerSpecs } from '../engine.js';
+import { checkMilestones, ensureCompilerSpecs, startFirewallStage } from '../engine.js';
 import { saveState } from '../save.js';
 
 export function initDebug(ctx) {
@@ -29,9 +30,9 @@ export function initDebug(ctx) {
   document.querySelectorAll('[data-debug-pts]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const state = ctx.getState();
-      const amt = Number(btn.dataset.debugPts);
-      state.points += amt;
-      state.totalPointsEarned += amt;
+      const amt = D(btn.dataset.debugPts);
+      state.points = D(state.points).add(amt);
+      state.totalPointsEarned = D(state.totalPointsEarned).add(amt);
       checkMilestones(state);
       saveState(state);
       ctx.renderAll();
@@ -41,7 +42,7 @@ export function initDebug(ctx) {
   document.querySelectorAll('[data-debug-rp]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const state = ctx.getState();
-      state.rebirthPoints += Number(btn.dataset.debugRp);
+      state.rebirthPoints = D(state.rebirthPoints).add(btn.dataset.debugRp);
       if (state.totalRebirths === 0) state.totalRebirths = 1;
       checkMilestones(state);
       saveState(state);
@@ -52,7 +53,7 @@ export function initDebug(ctx) {
   document.querySelectorAll('[data-debug-pp]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const state = ctx.getState();
-      state.prestigePoints += Number(btn.dataset.debugPp);
+      state.prestigePoints = D(state.prestigePoints).add(btn.dataset.debugPp);
       if (state.totalRebirths === 0) state.totalRebirths = 1;
       if (state.totalPrestiges === 0) state.totalPrestiges = 1;
       checkMilestones(state);
@@ -64,7 +65,7 @@ export function initDebug(ctx) {
   document.querySelectorAll('[data-debug-ap]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const state = ctx.getState();
-      state.ascensionPoints += Number(btn.dataset.debugAp);
+      state.ascensionPoints = D(state.ascensionPoints).add(btn.dataset.debugAp);
       if (state.totalRebirths === 0) state.totalRebirths = 1;
       if (state.totalPrestiges === 0) state.totalPrestiges = 1;
       if (state.totalAscensions === 0) state.totalAscensions = 1;
@@ -77,7 +78,7 @@ export function initDebug(ctx) {
   document.querySelectorAll('[data-debug-rap]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const state = ctx.getState();
-      state.reAscensionPoints += Number(btn.dataset.debugRap);
+      state.reAscensionPoints = D(state.reAscensionPoints).add(btn.dataset.debugRap);
       if (state.totalRebirths === 0) state.totalRebirths = 1;
       if (state.totalPrestiges === 0) state.totalPrestiges = 1;
       if (state.totalAscensions === 0) state.totalAscensions = 1;
@@ -92,7 +93,7 @@ export function initDebug(ctx) {
   document.querySelectorAll('[data-debug-cb]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const state = ctx.getState();
-      state.compiledBytes = (state.compiledBytes || 0) + Number(btn.dataset.debugCb);
+      state.compiledBytes = D(state.compiledBytes || 0).add(btn.dataset.debugCb);
       saveState(state);
       ctx.renderAll();
     });
@@ -101,7 +102,7 @@ export function initDebug(ctx) {
   document.querySelectorAll('[data-debug-entropy]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const state = ctx.getState();
-      state.entropy = (state.entropy || 0) + Number(btn.dataset.debugEntropy);
+      state.entropy = D(state.entropy || 0).add(btn.dataset.debugEntropy);
       saveState(state);
       ctx.renderAll();
     });
@@ -113,9 +114,113 @@ export function initDebug(ctx) {
       const amt = Number(btn.dataset.debugSynths);
       state.prestigeUpgrades.synthesizers = 1;
       for (let i = 0; i < 4; i++) {
-        state.synths[i] = (state.synths[i] || 0) + amt;
+        state.synths[i] = D(state.synths[i] || 0).add(amt);
         state.synthBought[i] = (state.synthBought[i] || 0) + amt;
       }
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-fp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.reAscensionUpgrades.theFirewall = 1;
+      state.firewallPoints = D(state.firewallPoints || 0).add(btn.dataset.debugFp);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-rc]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.reAscensionUpgrades.theFirewall = 1;
+      state.firewallMaxStage = Math.max(state.firewallMaxStage || 1, 25);
+      state.firewallEverMaxStage = Math.max(state.firewallEverMaxStage || 1, 25);
+      state.rebootCycles = D(state.rebootCycles || 0).add(btn.dataset.debugRc);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-fw-stage]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      const stg = Number(btn.dataset.debugFwStage);
+      state.reAscensionUpgrades.theFirewall = 1;
+      state.firewallMaxStage = Math.max(state.firewallMaxStage || 1, stg);
+      state.firewallEverMaxStage = Math.max(state.firewallEverMaxStage || 1, stg);
+      startFirewallStage(state, stg);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-flux]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.reAscensionUpgrades.theFirewall = 1;
+      state.firewallEverMaxStage = Math.max(state.firewallEverMaxStage || 1, 500);
+      state.flux = D(state.flux || 0).add(btn.dataset.debugFlux);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-mc]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.reAscensionUpgrades.theFirewall = 1;
+      state.firewallEverMaxStage = Math.max(state.firewallEverMaxStage || 1, 1000);
+      state.matrixCores = D(state.matrixCores || 0).add(btn.dataset.debugMc);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  const debugDefeatArchBtn = document.getElementById('debug-defeat-architect-btn');
+  if (debugDefeatArchBtn) {
+    debugDefeatArchBtn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.reAscensionUpgrades.theFirewall = 1;
+      state.firewallEverMaxStage = Math.max(state.firewallEverMaxStage || 1, 1001);
+      state.matrixUpgrades.defeatHim = 1;
+      state.architectDefeated = true;
+      saveState(state);
+      ctx.renderAll();
+    });
+  }
+
+  document.querySelectorAll('[data-debug-tp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.architectDefeated = true;
+      state.totalTranscendences = Math.max(state.totalTranscendences || 0, 1);
+      state.transcendencePoints = D(state.transcendencePoints || 0).add(btn.dataset.debugTp);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-sp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.architectDefeated = true;
+      state.totalTranscendences = Math.max(state.totalTranscendences || 0, 1);
+      state.totalSingularities = Math.max(state.totalSingularities || 0, 1);
+      state.singularityPoints = D(state.singularityPoints || 0).add(btn.dataset.debugSp);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-dt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.totalSingularities = Math.max(state.totalSingularities || 0, 1);
+      state.tachyonShards = D(state.tachyonShards || 0).add(10);
+      state.dilatedTime = D(state.dilatedTime || 0).add(btn.dataset.debugDt);
       saveState(state);
       ctx.renderAll();
     });

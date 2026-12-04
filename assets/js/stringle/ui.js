@@ -1,20 +1,6 @@
+import { D } from './bignum.js';
+import { MAX_LENGTH, SLOT_FILTERS, SLOT_FILTER_ORDER, TRIALS } from './data.js';
 import {
-    initFirewall
-} from './ui/firewall.js'
-import {
-  MAX_LENGTH,
-  MILESTONES,
-  MUTATOR_UPGRADES,
-  RARITY_RANK,
-  RULES,
-  SLOT_FILTERS,
-  SLOT_FILTER_ORDER,
-  TRIALS,
-  UPGRADES
-} from './data.js';
-import {
-  buyMaxMutatorUpgrades,
-  buyMaxRollUpgrades,
   checkActiveTrialCompletion,
   checkCompilerSpecs,
   checkMilestones,
@@ -23,56 +9,46 @@ import {
   getActiveCharset,
   getActiveFilterCount,
   getCooldownMs,
-  getCritChance,
-  getCritMultiplier,
-  getDiscoveredCount,
   getMaxSlotFilters,
-  getMultiplier,
-  getMultiplierBreakdown,
-  getMutatorUpgradeCost,
-  getOverclockCost,
   getRevealStepMs,
-  getRuleRarityBoost,
-  getUpgradeCost,
   getVoidChance,
-  isOverclockActive,
+  processOfflineProgress,
   randomChar,
   runAutobuyers,
+  tickPassiveRP,
   tickSynths,
-  processOfflineProgress,
-  tickPassiveRP
+  getFirewallEverMax,
+  tickPassivePP,
+  tickSingularity
 } from './engine.js';
 import { formatNum } from './format.js';
-import {
-  clearSave,
-  createDefaultState,
-  exportSaveString,
-  importSaveString,
-  loadState,
-  saveState
-} from './save.js';
+import { loadState, saveState } from './save.js';
 import { initAscension } from './ui/ascension.js';
 import { initDebug } from './ui/debug.js';
+import { initFirewall } from './ui/firewall.js';
+import { initIndex } from './ui/index.js';
 import { initMechanics } from './ui/mechanics.js';
 import { initPrestige } from './ui/prestige.js';
 import { initReAscension } from './ui/reascension.js';
 import { initRebirth } from './ui/rebirth.js';
+import { initSfx } from './ui/sfx.js';
+import { initShop } from './ui/shop.js';
+import { initStats } from './ui/stats.js';
+import { initViewer } from './ui/viewer.js';
+import { initResearch } from './ui/research.js';
+import { initMatrix } from './ui/matrix.js';
+import { initTranscendence } from './ui/transcendence.js';
+import { initSingularity } from './ui/singularity.js';
 
 let state = loadState();
-let sessionTop = [];
-let sessionRolls = 0;
-let selectedSnapshot = null;
 let isRolling = false;
 let cooldownEnd = 0;
 let cooldownDuration = 0;
 let lastFrameTime = Date.now();
 let lastAutobuyTime = 0;
-let audioCtx = null;
 
 const el = {
   points: document.getElementById('points-display'),
-  firewallStageBtn: document.getElementById('firewall-stage-btn'),
-  stageFirewall: document.getElementById('stage-firewall'),
   rpHeaderWrap: document.getElementById('rp-header-wrap'),
   rpDisplay: document.getElementById('rp-display'),
   ppHeaderWrap: document.getElementById('pp-header-wrap'),
@@ -81,15 +57,27 @@ const el = {
   apDisplay: document.getElementById('ap-display'),
   rapHeaderWrap: document.getElementById('rap-header-wrap'),
   rapDisplay: document.getElementById('rap-display'),
+  tpHeaderWrap: document.getElementById('tp-header-wrap'),
+  tpDisplay: document.getElementById('tp-display'),
+  spHeaderWrap: document.getElementById('sp-header-wrap'),
+  spDisplay: document.getElementById('sp-display'),
   activeTrialBanner: document.getElementById('active-trial-banner'),
   prestigeTabBtn: document.getElementById('prestige-tab-btn'),
   ascensionTabBtn: document.getElementById('ascension-tab-btn'),
   reascensionTabBtn: document.getElementById('reascension-tab-btn'),
+  transcendenceTabBtn: document.getElementById('transcendence-tab-btn'),
+  singularityTabBtn: document.getElementById('singularity-tab-btn'),
   mutatorStageBtn: document.getElementById('mutator-stage-btn'),
   synthStageBtn: document.getElementById('synth-stage-btn'),
   trialsStageBtn: document.getElementById('trials-stage-btn'),
   compilerStageBtn: document.getElementById('compiler-stage-btn'),
+  firewallStageBtn: document.getElementById('firewall-stage-btn'),
+  researchStageBtn: document.getElementById('research-stage-btn'),
+  matrixStageBtn: document.getElementById('matrix-stage-btn'),
+  loomStageBtn: document.getElementById('loom-stage-btn'),
+  singularityStageBtn: document.getElementById('singularity-stage-btn'),
   mutatorUpgSubtabBtn: document.getElementById('mutator-upg-subtab-btn'),
+  autoUpgSubtabBtn: document.getElementById('auto-upg-subtab-btn'),
   sfxBtn: document.getElementById('sfx-btn'),
   noneChanceTop: document.getElementById('none-chance-top'),
   poolMeta: document.getElementById('pool-meta'),
@@ -111,80 +99,15 @@ const el = {
   stageSynth: document.getElementById('stage-synth'),
   stageTrials: document.getElementById('stage-trials'),
   stageCompiler: document.getElementById('stage-compiler'),
-  viewerSessionList: document.getElementById('viewer-session-list'),
-  viewerOverallList: document.getElementById('viewer-overall-list'),
-  viewerDetail: document.getElementById('viewer-detail'),
-  overclockTimer: document.getElementById('overclock-timer'),
-  overclockCost: document.getElementById('overclock-cost'),
-  overclockBtn: document.getElementById('overclock-btn'),
-  buyMaxRollBtn: document.getElementById('buy-max-roll-btn'),
-  buyMaxMutBtn: document.getElementById('buy-max-mut-btn'),
-  upgradesList: document.getElementById('upgrades-list'),
-  mutatorUpgradesList: document.getElementById('mutator-upgrades-list'),
-  tabCatalog: document.getElementById('tab-catalog'),
-  indexGrid: document.getElementById('rule-index-grid'),
-  indexCount: document.getElementById('index-count'),
-  milestoneCount: document.getElementById('milestone-count'),
-  milestonesList: document.getElementById('milestones-list'),
-  searchInput: document.getElementById('rule-search-input'),
-  statBestOverall: document.getElementById('stat-best-overall'),
-  statBestSession: document.getElementById('stat-best-session'),
-  statTotalRolls: document.getElementById('stat-total-rolls'),
-  statTotalPoints: document.getElementById('stat-total-points'),
-  statTotalRebirths: document.getElementById('stat-total-rebirths'),
-  statTotalPrestiges: document.getElementById('stat-total-prestiges'),
-  statTotalAscensions: document.getElementById('stat-total-ascensions'),
-  statMutationCharges: document.getElementById('stat-mutation-charges'),
-  statPoolSize: document.getElementById('stat-pool-size'),
-  statNoneChance: document.getElementById('stat-none-chance'),
-  statCritChance: document.getElementById('stat-crit-chance'),
-  statMulti: document.getElementById('stat-multi'),
-  multiBreakdownBtn: document.getElementById('multi-breakdown-btn'),
-  multiBreakdownBox: document.getElementById('multi-breakdown-box'),
-  saveTextarea: document.getElementById('save-textarea'),
-  saveStatus: document.getElementById('save-status'),
-  exportBtn: document.getElementById('export-btn'),
-  importBtn: document.getElementById('import-btn'),
-  resetBtn: document.getElementById('reset-btn'),
+  stageFirewall: document.getElementById('stage-firewall'),
   offlineBanner: document.getElementById('offline-banner'),
   offlineText: document.getElementById('offline-text'),
   offlineCloseBtn: document.getElementById('offline-close-btn'),
-
+  stageResearch: document.getElementById('stage-research'),
+  stageMatrix: document.getElementById('stage-matrix'),
+  stageLoom: document.getElementById('stage-loom'),
+  stageSingularity: document.getElementById('stage-singularity'),
 };
-
-function playTone(freq, duration, type = 'square', vol = 0.03) {
-  if (!state.sfxEnabled) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
-  } catch {
-    return;
-  }
-}
-
-function playRollChime(matches) {
-  if (!state.sfxEnabled || matches.length === 0) return;
-  const topRank = RARITY_RANK[matches[0].rarity] || 1;
-  if (topRank >= 5) {
-    playTone(523, 0.12, 'triangle', 0.06);
-    setTimeout(() => playTone(659, 0.12, 'triangle', 0.06), 80);
-    setTimeout(() => playTone(1046, 0.25, 'triangle', 0.07), 160);
-  } else if (topRank >= 3) {
-    playTone(440, 0.1, 'triangle', 0.05);
-    setTimeout(() => playTone(660, 0.16, 'triangle', 0.05), 75);
-  } else if (topRank === 2) {
-    playTone(392, 0.1, 'sine', 0.04);
-  }
-}
 
 function getSlotElements() {
   return Array.from(el.slots.querySelectorAll('.char-slot'));
@@ -235,21 +158,16 @@ function cycleSlotFilter(index) {
   state.slotFilters[index] = SLOT_FILTER_ORDER[nextIdx];
   saveState(state);
   renderSlotFilters();
-  renderStats();
+  statsUI.renderStats();
 }
 
 function renderSlotFilters() {
   const maxFilters = getMaxSlotFilters(state);
   const activeCount = getActiveFilterCount(state);
-  if (maxFilters > 0) {
-    el.filterMeta.classList.remove('hidden');
-    el.filterCount.textContent = `${activeCount}/${maxFilters}`;
-  } else {
-    el.filterMeta.classList.add('hidden');
-  }
+  el.filterMeta.classList.toggle('hidden', maxFilters <= 0);
+  if (maxFilters > 0) el.filterCount.textContent = `${activeCount}/${maxFilters}`;
 
-  const cells = Array.from(el.slots.children);
-  cells.forEach((cell, i) => {
+  Array.from(el.slots.children).forEach((cell, i) => {
     const filterKey = state.activeTrial === 't_no_filters' ? null : state.slotFilters[i];
     const box = cell.querySelector('.char-slot');
     const tag = cell.querySelector('.slot-filter-tag');
@@ -259,24 +177,19 @@ function renderSlotFilters() {
   });
 }
 
-function insertTopFive(list, snapshot) {
-  list.push(snapshot);
-  list.sort((a, b) => b.pts - a.pts);
-  if (list.length > 5) list.length = 5;
-  return list.includes(snapshot);
-}
-
 function renderHeader() {
   const poolLen = getActiveCharset(state).length;
   el.points.textContent = formatNum(state.points);
   el.noneChanceTop.textContent = `[None] chance: ${Math.round(getVoidChance(state) * 100)}%`;
   el.poolMeta.textContent = `a-z, A-Z, 0-9 (${poolLen} chars, max 16)`;
   el.sfxBtn.textContent = `[sfx: ${state.sfxEnabled ? 'on' : 'off'}]`;
+  el.researchStageBtn.classList.toggle('hidden', getFirewallEverMax(state) < 500);
+  el.matrixStageBtn.classList.toggle('hidden', getFirewallEverMax(state) < 1000);
 
-  const hasRp = state.totalRebirths > 0 || state.rebirthPoints > 0;
-  const hasPp = state.totalPrestiges > 0 || state.prestigePoints > 0;
-  const hasAp = state.totalAscensions > 0 || state.ascensionPoints > 0;
-  const hasRap = state.totalReAscensions > 0 || state.reAscensionPoints > 0;
+  const hasRp = state.totalRebirths > 0 || D(state.rebirthPoints).gt(0);
+  const hasPp = state.totalPrestiges > 0 || D(state.prestigePoints).gt(0);
+  const hasAp = state.totalAscensions > 0 || D(state.ascensionPoints).gt(0);
+  const hasRap = state.totalReAscensions > 0 || D(state.reAscensionPoints).gt(0);
 
   el.rpHeaderWrap.classList.toggle('hidden', !hasRp);
   el.rpDisplay.textContent = formatNum(state.rebirthPoints);
@@ -293,6 +206,18 @@ function renderHeader() {
   el.rapHeaderWrap.classList.toggle('hidden', !hasRap);
   el.rapDisplay.textContent = formatNum(state.reAscensionPoints);
 
+  const hasTp = (state.totalTranscendences || 0) > 0 || D(state.transcendencePoints || 0).gt(0);
+  el.tpHeaderWrap.classList.toggle('hidden', !hasTp);
+  el.tpDisplay.textContent = formatNum(state.transcendencePoints || 0);
+  el.transcendenceTabBtn.classList.toggle('hidden', !(state.architectDefeated || hasTp));
+  el.loomStageBtn.classList.toggle('hidden', (state.totalTranscendences || 0) <= 0);
+
+  const hasSp = (state.totalSingularities || 0) > 0 || D(state.singularityPoints || 0).gt(0);
+  el.spHeaderWrap.classList.toggle('hidden', !hasSp);
+  el.spDisplay.textContent = formatNum(state.singularityPoints || 0);
+  el.singularityTabBtn.classList.toggle('hidden', !(hasTp || hasSp));
+  el.singularityStageBtn.classList.toggle('hidden', (state.totalSingularities || 0) <= 0);
+
   if (state.activeTrial) {
     const t = TRIALS.find((x) => x.id === state.activeTrial);
     el.activeTrialBanner.classList.remove('hidden');
@@ -304,353 +229,22 @@ function renderHeader() {
   const hasMutator = (state.prestigeUpgrades.mutator || 0) > 0;
   el.mutatorStageBtn.classList.toggle('hidden', !hasMutator);
   el.mutatorUpgSubtabBtn.classList.toggle('hidden', !hasMutator);
+  el.autoUpgSubtabBtn.classList.toggle('hidden', !(hasRp || hasPp || hasAp || hasRap));
   el.synthStageBtn.classList.toggle('hidden', (state.prestigeUpgrades.synthesizers || 0) <= 0);
   el.trialsStageBtn.classList.toggle('hidden', (state.ascensionUpgrades.theCrucible || 0) <= 0);
   el.compilerStageBtn.classList.toggle('hidden', state.totalReAscensions <= 0);
   el.firewallStageBtn.classList.toggle('hidden', (state.reAscensionUpgrades.theFirewall || 0) <= 0);
 
+  el.autoBtn.classList.toggle('hidden', state.upgrades.autoRoll <= 0);
   if (state.upgrades.autoRoll > 0) {
-    el.autoBtn.classList.remove('hidden');
     el.autoBtn.textContent = `auto: ${state.autoEnabled ? 'on' : 'off'}`;
     el.autoBtn.classList.toggle('active-toggle', state.autoEnabled);
-  } else {
-    el.autoBtn.classList.add('hidden');
   }
 
+  el.instantBtn.classList.toggle('hidden', (state.rebirthUpgrades.instantReveal || 0) <= 0);
   if ((state.rebirthUpgrades.instantReveal || 0) > 0) {
-    el.instantBtn.classList.remove('hidden');
     el.instantBtn.textContent = `instant: ${state.instantEnabled ? 'on' : 'off'}`;
     el.instantBtn.classList.toggle('active-toggle', state.instantEnabled);
-  } else {
-    el.instantBtn.classList.add('hidden');
-  }
-}
-
-function renderViewerDetail(snap) {
-  if (!snap) {
-    el.viewerDetail.innerHTML = '<div class="dim">select a roll above to inspect its attributes at the time of rolling.</div>';
-    return;
-  }
-
-  const timeStr = snap.time ? new Date(snap.time).toLocaleTimeString() : '--';
-  const sortedMatches = (snap.matches || [])
-    .slice()
-    .sort((a, b) => (RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]) || (b.earned - a.earned));
-
-  const matchRows = sortedMatches.length > 0
-    ? sortedMatches.map((m) => `
-        <div class="match-row rarity-${m.rarity}">
-          <span>${m.name}</span>
-          <span>+${formatNum(m.earned)}</span>
-        </div>
-      `).join('')
-    : '<div class="dim">no rules matched.</div>';
-
-  const critTag = snap.crit ? ` [LUCKY ${snap.critMult || 2}x]` : '';
-
-  el.viewerDetail.innerHTML = `
-    <div class="viewer-detail-header">
-      <span class="viewer-detail-str">${snap.str}</span>
-      <span class="gain-text">+${formatNum(snap.pts)}${critTag}</span>
-    </div>
-    <div class="viewer-attrs">
-      <span>len: ${snap.length}</span>
-      <span>[None]s: ${snap.noneCount}</span>
-      <span>multi at roll: ${snap.mult.toFixed(2)}x</span>
-      <span>time: ${timeStr}</span>
-    </div>
-    <div class="viewer-matches">${matchRows}</div>
-  `;
-}
-
-function renderViewerList(container, list) {
-  container.innerHTML = '';
-  if (list.length === 0) {
-    container.innerHTML = '<div class="dim">none yet.</div>';
-    return;
-  }
-
-  list.forEach((snap, idx) => {
-    const btn = document.createElement('button');
-    btn.className = 'viewer-item';
-    if (selectedSnapshot === snap) btn.classList.add('selected');
-    btn.innerHTML = `
-      <span class="viewer-item-str">#${idx + 1} ${snap.str}</span>
-      <span class="viewer-item-pts">+${formatNum(snap.pts)}</span>
-    `;
-    btn.addEventListener('click', () => {
-      selectedSnapshot = snap;
-      renderViewerLists();
-      renderViewerDetail(selectedSnapshot);
-    });
-    container.appendChild(btn);
-  });
-}
-
-function renderViewerLists() {
-  renderViewerList(el.viewerSessionList, sessionTop);
-  renderViewerList(el.viewerOverallList, state.topOverall);
-}
-
-function renderStats() {
-  const bestSession = sessionTop[0];
-  el.statBestOverall.textContent = state.bestRoll > 0
-    ? `${state.bestRollStr || '???'} (+${formatNum(state.bestRoll)})`
-    : '--';
-  el.statBestSession.textContent = bestSession
-    ? `${bestSession.str} (+${formatNum(bestSession.pts)})`
-    : '--';
-  el.statTotalRolls.textContent = `${formatNum(state.totalRolls)} (${formatNum(sessionRolls)} session)`;
-  el.statTotalPoints.textContent = formatNum(state.totalPointsEarned);
-  el.statTotalRebirths.textContent = formatNum(state.totalRebirths);
-  el.statTotalPrestiges.textContent = formatNum(state.totalPrestiges);
-  el.statTotalAscensions.textContent = formatNum(state.totalAscensions);
-  el.statMutationCharges.textContent = formatNum(state.mutationCharges || 0);
-  el.statPoolSize.textContent = `${getActiveCharset(state).length} chars`;
-  el.statNoneChance.textContent = `${Math.round(getVoidChance(state) * 100)}%`;
-  el.statCritChance.textContent = `${Math.round(getCritChance(state) * 100)}% (${getCritMultiplier(state)}x)`;
-
-  const breakdown = getMultiplierBreakdown(state);
-  el.statMulti.textContent = `${breakdown.total.toFixed(2)}x`;
-
-  el.multiBreakdownBox.innerHTML = '';
-  for (const src of breakdown.sources) {
-    const row = document.createElement('div');
-    row.className = 'breakdown-row';
-    row.innerHTML = `<span>${src.label}</span><span>${src.value}</span>`;
-    el.multiBreakdownBox.appendChild(row);
-  }
-}
-
-function renderMilestones() {
-  el.milestoneCount.textContent = `${state.completedMilestones.length}/${MILESTONES.length}`;
-  el.milestonesList.innerHTML = '';
-  for (const m of MILESTONES) {
-    const done = state.completedMilestones.includes(m.id);
-    const row = document.createElement('div');
-    row.className = `milestone-row ${done ? 'done' : ''}`;
-    row.innerHTML = `
-      <div class="list-row-info">
-        <span class="list-row-title">${m.name}</span>
-        <span class="list-row-sub">${m.desc}</span>
-      </div>
-      <span class="milestone-badge">${done ? 'DONE' : 'LOCKED'} (+${m.bonus.toFixed(2)}x)</span>
-    `;
-    el.milestonesList.appendChild(row);
-  }
-}
-
-function renderUpgrades() {
-  el.upgradesList.innerHTML = '';
-  for (const upg of UPGRADES) {
-    const level = state.upgrades[upg.id] || 0;
-    const isMax = level >= upg.maxLevel;
-    const cost = getUpgradeCost(upg.id, level);
-    const canAfford = !isMax && state.points >= cost;
-
-    const row = document.createElement('div');
-    row.className = 'list-row';
-    row.innerHTML = `
-      <div class="list-row-info">
-        <span class="list-row-title">${upg.name} <span class="dim">(${level}/${upg.maxLevel})</span></span>
-        <span class="list-row-sub">${upg.desc}</span>
-      </div>
-      <div class="list-row-right">
-        <span class="cost-label">${isMax ? 'maxed' : `${formatNum(cost)} pts`}</span>
-        <button class="buy-btn" data-upg-id="${upg.id}" ${canAfford ? '' : 'disabled'}>${isMax ? 'max' : 'buy'}</button>
-      </div>
-    `;
-
-    row.querySelector('.buy-btn').addEventListener('click', () => {
-      if (state.points < cost || isMax) return;
-      state.points -= cost;
-      state.upgrades[upg.id] = level + 1;
-      if (upg.id === 'autoRoll') state.autoEnabled = true;
-      saveState(state);
-      renderAll();
-    });
-
-    el.upgradesList.appendChild(row);
-  }
-
-  el.mutatorUpgradesList.innerHTML = '';
-  for (const upg of MUTATOR_UPGRADES) {
-    const level = state.mutatorUpgrades[upg.id] || 0;
-    const isMax = level >= upg.maxLevel;
-    const cost = getMutatorUpgradeCost(upg.id, level);
-    const canAfford = !isMax && state.points >= cost;
-
-    const row = document.createElement('div');
-    row.className = 'list-row';
-    row.innerHTML = `
-      <div class="list-row-info">
-        <span class="list-row-title pp-text">${upg.name} <span class="dim">(${level}/${upg.maxLevel})</span></span>
-        <span class="list-row-sub">${upg.desc}</span>
-      </div>
-      <div class="list-row-right">
-        <span class="cost-label">${isMax ? 'maxed' : `${formatNum(cost)} pts`}</span>
-        <button class="buy-btn" data-mut-upg-id="${upg.id}" ${canAfford ? '' : 'disabled'}>${isMax ? 'max' : 'buy'}</button>
-      </div>
-    `;
-
-    row.querySelector('.buy-btn').addEventListener('click', () => {
-      if (state.points < cost || isMax) return;
-      state.points -= cost;
-      state.mutatorUpgrades[upg.id] = level + 1;
-      saveState(state);
-      renderAll();
-    });
-
-    el.mutatorUpgradesList.appendChild(row);
-  }
-
-  refreshAffordability();
-}
-
-function renderCatalog() {
-  el.tabCatalog.innerHTML = '';
-  const available = RULES.filter((r) => {
-    if (state.unlockedRules.includes(r.id)) return false;
-    if (r.requires && !state.unlockedRules.includes(r.requires)) return false;
-    if (r.requiresRebirth && state.totalRebirths <= 0) return false;
-    if (r.requiresPrestige && state.totalPrestiges <= 0) return false;
-    if (r.requiresAscension && (state.ascensionUpgrades.ascendedRules || 0) <= 0) return false;
-    return true;
-  });
-
-  if (available.length === 0) {
-    el.tabCatalog.innerHTML = '<div class="dim">nothing left to buy right now.</div>';
-    return;
-  }
-
-  for (const rule of available) {
-    const ptsCost = rule.cost || 0;
-    const rpCost = rule.rpCost || 0;
-    const ppCost = rule.ppCost || 0;
-    const apCost = rule.apCost || 0;
-    const canAfford =
-      state.points >= ptsCost &&
-      state.rebirthPoints >= rpCost &&
-      state.prestigePoints >= ppCost &&
-      state.ascensionPoints >= apCost;
-
-    const costParts = [];
-    if (apCost > 0) costParts.push(`<span class="ap-text">${formatNum(apCost)} AP</span>`);
-    if (ppCost > 0) costParts.push(`<span class="pp-text">${formatNum(ppCost)} PP</span>`);
-    if (rpCost > 0) costParts.push(`<span class="rp-text">${formatNum(rpCost)} RP</span>`);
-    if (ptsCost > 0) costParts.push(`${formatNum(ptsCost)} pts`);
-
-    const row = document.createElement('div');
-    row.className = 'list-row';
-    row.innerHTML = `
-      <div class="list-row-info">
-        <span class="list-row-title rarity-${rule.rarity}" style="background:none;border:none;box-shadow:none;padding:0;">${rule.name} <span class="dim">(+${formatNum(rule.points)} base)</span></span>
-        <span class="list-row-sub">${rule.desc}</span>
-      </div>
-      <div class="list-row-right">
-        <span class="cost-label">${costParts.join(' + ')}</span>
-        <button class="buy-btn" data-rule-id="${rule.id}" ${canAfford ? '' : 'disabled'}>unlock</button>
-      </div>
-    `;
-
-    row.querySelector('.buy-btn').addEventListener('click', () => {
-      if (state.points < ptsCost || state.rebirthPoints < rpCost || state.prestigePoints < ppCost || state.ascensionPoints < apCost) return;
-      state.points -= ptsCost;
-      state.rebirthPoints -= rpCost;
-      state.prestigePoints -= ppCost;
-      state.ascensionPoints -= apCost;
-      state.unlockedRules.push(rule.id);
-      saveState(state);
-      renderAll();
-    });
-
-    el.tabCatalog.appendChild(row);
-  }
-}
-
-function renderIndex() {
-  const query = el.searchInput.value.trim().toLowerCase();
-  const discoveredCount = getDiscoveredCount(state);
-  el.indexCount.textContent = `${discoveredCount}/${RULES.length}`;
-  el.indexGrid.innerHTML = '';
-
-  const mult = getMultiplier(state);
-
-  for (const rule of RULES) {
-    const isUnlocked = state.unlockedRules.includes(rule.id);
-    const hits = state.ruleHits[rule.id] || 0;
-    const isDiscovered = hits > 0;
-    const example = state.ruleExamples[rule.id] || '';
-
-    const searchable = isUnlocked
-      ? `${rule.name} ${rule.desc} ${rule.rarity}`.toLowerCase()
-      : `locked ${rule.rarity}`.toLowerCase();
-
-    if (query && !searchable.includes(query)) continue;
-
-    const card = document.createElement('div');
-    card.dataset.indexRuleId = rule.id;
-    if (!isUnlocked) {
-      let lockHint = 'buy in shop to unlock.';
-      if (rule.requiresAscension) lockHint = 'unlock after ascension.';
-      else if (rule.requiresPrestige) lockHint = 'unlock after prestige.';
-      else if (rule.requiresRebirth) lockHint = 'unlock after rebirth.';
-
-      card.className = 'index-card locked-card';
-      card.innerHTML = `
-        <div class="index-card-top">
-          <span>${rule.rarity}</span>
-          <span>locked</span>
-        </div>
-        <div class="index-card-name">???</div>
-        <div class="index-card-desc">${lockHint}</div>
-        <div class="index-card-footer">
-          <span>-- pts</span>
-          <span>--</span>
-        </div>
-      `;
-    } else {
-      const stateClass = isDiscovered ? '' : 'undiscovered-card';
-      const ptsVal = Math.round(rule.points * getRuleRarityBoost(rule, state) * mult);
-      card.className = `index-card rarity-${rule.rarity} ${stateClass}`;
-      card.innerHTML = `
-        <div class="index-card-top">
-          <span>${rule.rarity}</span>
-          <span class="index-hits">x${formatNum(hits)}</span>
-        </div>
-        <div class="index-card-name">${rule.name}</div>
-        <div class="index-card-desc">${rule.desc}</div>
-        <div class="index-card-footer">
-          <span class="index-pts">+${formatNum(ptsVal)}</span>
-          <span class="index-example" title="${example}">${example || 'unseen'}</span>
-        </div>
-      `;
-    }
-
-    el.indexGrid.appendChild(card);
-  }
-}
-
-function updateIndexInPlace(matchedIds) {
-  const discoveredCount = getDiscoveredCount(state);
-  el.indexCount.textContent = `${discoveredCount}/${RULES.length}`;
-  const mult = getMultiplier(state);
-
-  for (const id of matchedIds) {
-    const card = el.indexGrid.querySelector(`[data-index-rule-id="${id}"]`);
-    if (!card || card.classList.contains('locked-card')) continue;
-    card.classList.remove('undiscovered-card');
-    const rule = RULES.find((r) => r.id === id);
-    const hitsEl = card.querySelector('.index-hits');
-    const ptsEl = card.querySelector('.index-pts');
-    const exEl = card.querySelector('.index-example');
-    if (hitsEl) hitsEl.textContent = `x${formatNum(state.ruleHits[id] || 0)}`;
-    if (ptsEl && rule) ptsEl.textContent = `+${formatNum(Math.round(rule.points * getRuleRarityBoost(rule, state) * mult))}`;
-    if (exEl) {
-      const ex = state.ruleExamples[id] || '';
-      exEl.textContent = ex || 'unseen';
-      exEl.title = ex;
-    }
   }
 }
 
@@ -663,10 +257,7 @@ function renderHistory() {
   for (const entry of state.history) {
     const row = document.createElement('div');
     row.className = 'history-item';
-    row.innerHTML = `
-      <span>${entry.str}</span>
-      <span>+${formatNum(entry.pts)}${entry.crit ? ` [${entry.critMult || 2}x]` : ''}</span>
-    `;
+    row.innerHTML = `<span>${entry.str}</span><span>+${formatNum(entry.pts)}${entry.crit ? ` [${entry.critMult || 2}x]` : ''}</span>`;
     el.historyList.appendChild(row);
   }
 }
@@ -674,78 +265,51 @@ function renderHistory() {
 function renderMatches(matches, totalEarned, isCrit, critMult) {
   el.lastGain.textContent = `+${formatNum(totalEarned)}${isCrit ? ` [LUCKY ${critMult || 2}x]` : ''}`;
   el.matchesList.innerHTML = '';
-
   if (matches.length === 0) {
     el.matchesList.innerHTML = '<div class="dim">nothing matched.</div>';
     return;
   }
-
   for (const m of matches) {
     const row = document.createElement('div');
     row.className = `match-row rarity-${m.rarity}`;
-    row.innerHTML = `
-      <span>${m.name}</span>
-      <span>+${formatNum(m.earned)}</span>
-    `;
+    row.innerHTML = `<span>${m.name}</span><span>+${formatNum(m.earned)}</span>`;
     el.matchesList.appendChild(row);
   }
 }
 
 function refreshAffordability() {
-  const ocCost = getOverclockCost(state);
-  const ocActive = isOverclockActive(state);
-  el.overclockCost.textContent = `${formatNum(ocCost)} pts`;
-  el.overclockBtn.disabled = ocActive || state.points < ocCost;
-  el.overclockBtn.textContent = ocActive ? 'active' : 'activate';
-
-  el.upgradesList.querySelectorAll('[data-upg-id]').forEach((btn) => {
-    const id = btn.dataset.upgId;
-    const upg = UPGRADES.find((u) => u.id === id);
-    const level = state.upgrades[id] || 0;
-    btn.disabled = level >= upg.maxLevel || state.points < getUpgradeCost(id, level);
-  });
-
-  el.mutatorUpgradesList.querySelectorAll('[data-mut-upg-id]').forEach((btn) => {
-    const id = btn.dataset.mutUpgId;
-    const upg = MUTATOR_UPGRADES.find((u) => u.id === id);
-    const level = state.mutatorUpgrades[id] || 0;
-    btn.disabled = level >= upg.maxLevel || state.points < getMutatorUpgradeCost(id, level);
-  });
-
-  el.tabCatalog.querySelectorAll('[data-rule-id]').forEach((btn) => {
-    const rule = RULES.find((r) => r.id === btn.dataset.ruleId);
-    if (!rule) return;
-    btn.disabled =
-      state.points < (rule.cost || 0) ||
-      state.rebirthPoints < (rule.rpCost || 0) ||
-      state.prestigePoints < (rule.ppCost || 0) ||
-      state.ascensionPoints < (rule.apCost || 0);
-  });
-
+  shopUI.refreshAffordability();
   rebirthUI.refresh();
   prestigeUI.refresh();
   ascensionUI.refresh();
   reAscensionUI.refresh();
-  firewallUI.render();
+  transcendenceUI.refresh();
+  singularityUI.refresh();
 }
 
 function renderAll() {
   renderHeader();
   renderSlotFilters();
-  renderViewerLists();
+  viewerUI.renderLists();
   mechanicsUI.renderMutator();
   mechanicsUI.renderSynths();
   mechanicsUI.renderTrials();
-  renderStats();
-  renderMilestones();
-  renderUpgrades();
-  renderCatalog();
+  statsUI.renderStats();
+  statsUI.renderMilestones();
+  shopUI.renderUpgrades();
+  shopUI.renderAutomation();
+  shopUI.renderCatalog();
   rebirthUI.render();
   prestigeUI.render();
   ascensionUI.render();
   reAscensionUI.render();
+  firewallUI.render();
   renderHistory();
-  renderIndex();
+  indexUI.render();
+  researchUI.render();
+  matrixUI.render();
+  transcendenceUI.render();
+  singularityUI.render();
 }
 
 function executeRoll() {
@@ -780,9 +344,8 @@ function executeRoll() {
 
   const lockTimer = setInterval(() => {
     applySlotVisual(slotEls[lockedCount], roll.slots[lockedCount], useFilters && Boolean(state.slotFilters[lockedCount]));
-    playTone(220 + lockedCount * 22, 0.03, 'square', 0.015);
+    sfxUI.playTone(220 + lockedCount * 22, 0.03, 'square', 0.015);
     lockedCount++;
-
     if (lockedCount >= MAX_LENGTH) {
       clearInterval(scrambleTimer);
       clearInterval(lockTimer);
@@ -793,17 +356,16 @@ function executeRoll() {
 
 function finishRoll(roll) {
   const { matches, totalEarned, isCrit, critMult, finalMult } = evaluateRoll(roll, state);
-  state.points += totalEarned;
-  state.totalPointsEarned += totalEarned;
+  state.points = D(state.points).add(totalEarned);
+  state.totalPointsEarned = D(state.totalPointsEarned).add(totalEarned);
   state.totalRolls += 1;
-  sessionRolls += 1;
 
-  if (totalEarned > state.bestRoll) {
-    state.bestRoll = totalEarned;
+  if (D(totalEarned).gt(state.bestRoll)) {
+    state.bestRoll = D(totalEarned);
     state.bestRollStr = roll.activeString;
   }
 
-  const snapshot = {
+  viewerUI.recordRoll({
     str: roll.activeString,
     length: roll.activeString.length,
     noneCount: roll.noneCount,
@@ -813,10 +375,7 @@ function finishRoll(roll) {
     mult: finalMult,
     time: Date.now(),
     matches: matches.map((m) => ({ name: m.name, rarity: m.rarity, earned: m.earned }))
-  };
-
-  const sessionChanged = insertTopFive(sessionTop, snapshot);
-  const overallChanged = insertTopFive(state.topOverall, snapshot);
+  });
 
   const matchedIds = [];
   for (const m of matches) {
@@ -834,23 +393,22 @@ function finishRoll(roll) {
 
   el.length.textContent = `len: ${roll.activeString.length}`;
   renderMatches(matches, totalEarned, isCrit, critMult);
-  playRollChime(matches);
+  sfxUI.playRollChime(matches);
   saveState(state);
 
   if (trialCompleted) {
     renderAll();
   } else {
     renderHeader();
-    renderStats();
+    statsUI.renderStats();
     renderHistory();
     refreshAffordability();
-    updateIndexInPlace(matchedIds);
-    if (compilerGained > 0) reAscensionUI.renderCompiler();
+    indexUI.updateInPlace(matchedIds);
+    if (D(compilerGained).gt(0)) reAscensionUI.renderCompiler();
     if (!el.stageMutator.classList.contains('hidden') && !mechanicsUI.hasActiveMutatorString()) {
       mechanicsUI.renderMutatorPicker();
     }
-    if (sessionChanged || overallChanged) renderViewerLists();
-    if (milestoneChanged) renderMilestones();
+    if (milestoneChanged) statsUI.renderMilestones();
   }
 
   cooldownDuration = getCooldownMs(state);
@@ -865,33 +423,46 @@ function tickLoop() {
 
   if ((state.prestigeUpgrades.synthesizers || 0) > 0) {
     tickSynths(state, dtSec);
-    if ((state.ascensionUpgrades.passiveRp || 0) > 0) {
-      if (tickPassiveRP(state, dtSec) > 0) {
-        el.rpDisplay.textContent = formatNum(state.rebirthPoints);
-      }
-    }
     mechanicsUI.updateSynthsInPlace();
   }
+
+  if ((state.ascensionUpgrades.passiveRp || 0) > 0) {
+    if (tickPassiveRP(state, dtSec).gt(0)) {
+      el.rpDisplay.textContent = formatNum(state.rebirthPoints);
+    }
+  }
+
+  if ((state.reAscensionUpgrades?.passivePp || 0) > 0) {
+    if (tickPassivePP(state, dtSec).gt(0)) {
+      el.ppDisplay.textContent = formatNum(state.prestigePoints);
+    }
+  }
+
+  if ((state.totalSingularities || 0) > 0) {
+    tickSingularity(state, dtSec);
+    singularityUI.updateDilationInPlace();
+  }
+
 
   if (now - lastAutobuyTime >= 250) {
     lastAutobuyTime = now;
     if (runAutobuyers(state)) {
       renderHeader();
-      renderUpgrades();
-      renderCatalog();
+      shopUI.renderUpgrades();
+      shopUI.renderCatalog();
+      indexUI.render();
+      rebirthUI.render();
+      prestigeUI.render();
       mechanicsUI.renderSynths();
-      renderStats();
+      statsUI.renderStats();
+      ascensionUI.render();
     }
   }
 
-  if (isOverclockActive(state)) {
-    const left = Math.ceil((state.overclockUntil - now) / 1000);
-    el.overclockTimer.textContent = `[${left}s]`;
-  } else if (el.overclockTimer.textContent !== '') {
-    el.overclockTimer.textContent = '';
-    refreshAffordability();
-    renderStats();
-  }
+
+  shopUI.updateOverclockTimer(now);
+
+  firewallUI.tick(now);
 
   if (isRolling) {
     el.cooldownFill.style.width = '0%';
@@ -904,76 +475,65 @@ function tickLoop() {
   } else {
     el.cooldownFill.style.width = '100%';
     el.rollBtn.disabled = false;
-    if (state.upgrades.autoRoll > 0 && state.autoEnabled) {
-      executeRoll();
-    }
+    if (state.upgrades.autoRoll > 0 && state.autoEnabled) executeRoll();
   }
   requestAnimationFrame(tickLoop);
 }
 
 const ctx = {
   getState: () => state,
+  setState: (s) => { state = s; },
   renderAll,
   renderHeader,
-  renderStats,
+  renderStats: () => statsUI.renderStats(),
   refreshAffordability,
   resetStageDisplay,
   getSlotElements,
   applySlotVisual,
   finishRoll,
-  playRollChime,
+  playRollChime: (m) => sfxUI.playRollChime(m),
+  getSessionBest: () => viewerUI.getSessionBest(),
+  getSessionRolls: () => viewerUI.getSessionRolls(),
+  resetAllUI: () => {
+    viewerUI.resetSession();
+    mechanicsUI.resetMutatorState();
+    resetStageDisplay('press roll or hit spacebar.');
+  },
   isRolling: () => isRolling,
   resetCooldown: () => { cooldownEnd = 0; }
 };
 
+const sfxUI = initSfx(ctx);
+const viewerUI = initViewer(ctx);
+const shopUI = initShop(ctx);
+const indexUI = initIndex(ctx);
+const statsUI = initStats(ctx);
 const rebirthUI = initRebirth(ctx);
 const prestigeUI = initPrestige(ctx);
 const ascensionUI = initAscension(ctx);
 const reAscensionUI = initReAscension(ctx);
 const mechanicsUI = initMechanics(ctx);
 const firewallUI = initFirewall(ctx);
+const researchUI = initResearch(ctx);
+const matrixUI = initMatrix(ctx);
+const transcendenceUI = initTranscendence(ctx);
+const singularityUI = initSingularity(ctx);
 initDebug(ctx);
 
 el.rollBtn.addEventListener('click', executeRoll);
-
-el.buyMaxRollBtn.addEventListener('click', () => {
-  if (buyMaxRollUpgrades(state)) {
-    saveState(state);
-    renderAll();
-  }
-});
-
-el.buyMaxMutBtn.addEventListener('click', () => {
-  if (buyMaxMutatorUpgrades(state)) {
-    saveState(state);
-    renderAll();
-  }
-});
-
-el.overclockBtn.addEventListener('click', () => {
-  const cost = getOverclockCost(state);
-  if (isOverclockActive(state) || state.points < cost) return;
-  state.points -= cost;
-  state.overclockCount = (state.overclockCount || 0) + 1;
-  state.overclockUntil = Date.now() + 30000;
-  saveState(state);
-  renderHeader();
-  renderStats();
-  refreshAffordability();
-});
 
 el.clearFiltersBtn.addEventListener('click', () => {
   state.slotFilters = Array(MAX_LENGTH).fill(null);
   saveState(state);
   renderSlotFilters();
-  renderStats();
+  statsUI.renderStats();
 });
 
 el.sfxBtn.addEventListener('click', () => {
   state.sfxEnabled = !state.sfxEnabled;
   saveState(state);
   renderHeader();
-  if (state.sfxEnabled) playTone(440, 0.06, 'sine', 0.04);
+  if (state.sfxEnabled) sfxUI.playTone(440, 0.06, 'sine', 0.04);
 });
 
 el.autoBtn.addEventListener('click', () => {
@@ -990,12 +550,6 @@ el.instantBtn.addEventListener('click', () => {
   renderHeader();
 });
 
-el.multiBreakdownBtn.addEventListener('click', () => {
-  el.multiBreakdownBox.classList.toggle('hidden');
-});
-
-el.searchInput.addEventListener('input', renderIndex);
-
 document.querySelectorAll('.stage-tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.stage-tab-btn').forEach((b) => b.classList.remove('active'));
@@ -1007,24 +561,21 @@ document.querySelectorAll('.stage-tab-btn').forEach((btn) => {
     el.stageSynth.classList.toggle('hidden', target !== 'synth');
     el.stageTrials.classList.toggle('hidden', target !== 'trials');
     el.stageCompiler.classList.toggle('hidden', target !== 'compiler');
-    el.stageRoll.classList.toggle('hidden', target !== 'roll');
-    el.stageViewer.classList.toggle('hidden', target !== 'viewer');
-    el.stageMutator.classList.toggle('hidden', target !== 'mutator');
-    el.stageSynth.classList.toggle('hidden', target !== 'synth');
-    el.stageTrials.classList.toggle('hidden', target !== 'trials');
-    el.stageCompiler.classList.toggle('hidden', target !== 'compiler');
     el.stageFirewall.classList.toggle('hidden', target !== 'firewall');
-    if (target === 'viewer') renderViewerLists();
+    el.stageResearch.classList.toggle('hidden', target !== 'research');
+    el.stageMatrix.classList.toggle('hidden', target !== 'matrix');
+    el.stageLoom.classList.toggle('hidden', target !== 'loom');
+    el.stageSingularity.classList.toggle('hidden', target !== 'singularity');
+    if (target === 'viewer') viewerUI.renderLists();
     if (target === 'mutator') mechanicsUI.renderMutator();
     if (target === 'synth') mechanicsUI.updateSynthsInPlace();
     if (target === 'trials') mechanicsUI.renderTrials();
     if (target === 'compiler') reAscensionUI.renderCompiler();
     if (target === 'firewall') firewallUI.render();
-    if (target === 'viewer') renderViewerLists();
-    if (target === 'mutator') mechanicsUI.renderMutator();
-    if (target === 'synth') mechanicsUI.updateSynthsInPlace();
-    if (target === 'trials') mechanicsUI.renderTrials();
-    if (target === 'compiler') reAscensionUI.renderCompiler();
+    if (target === 'research') researchUI.render();
+    if (target === 'matrix') matrixUI.render();
+    if (target === 'loom') transcendenceUI.renderLoom();
+    if (target === 'singularity') singularityUI.render();
   });
 });
 
@@ -1037,14 +588,6 @@ document.querySelectorAll('.sub-tab-btn').forEach((btn) => {
   });
 });
 
-document.addEventListener('keydown', (e) => {
-  const tag = document.activeElement.tagName;
-  if (e.code === 'Space' && tag !== 'TEXTAREA' && tag !== 'INPUT') {
-    e.preventDefault();
-    executeRoll();
-  }
-});
-
 document.querySelectorAll('.tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -1054,52 +597,28 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
   });
 });
 
-el.exportBtn.addEventListener('click', () => {
-  el.saveTextarea.value = exportSaveString(state);
-  el.saveStatus.textContent = 'exported.';
-});
-
-el.importBtn.addEventListener('click', () => {
-  try {
-    state = importSaveString(el.saveTextarea.value);
-    checkMilestones(state);
-    saveState(state);
-    renderAll();
-    el.saveStatus.textContent = 'imported.';
-  } catch {
-    el.saveStatus.textContent = 'invalid save string.';
+document.addEventListener('keydown', (e) => {
+  const tag = document.activeElement.tagName;
+  if (e.code === 'Space' && tag !== 'TEXTAREA' && tag !== 'INPUT') {
+    e.preventDefault();
+    executeRoll();
   }
 });
-
-el.resetBtn.addEventListener('click', () => {
-  if (!confirm('wipe all stringle progress?')) return;
-  clearSave();
-  state = createDefaultState();
-  sessionTop = [];
-  sessionRolls = 0;
-  selectedSnapshot = null;
-  mechanicsUI.resetMutatorState();
-  saveState(state);
-  resetStageDisplay('press roll or hit spacebar.');
-  renderViewerDetail(null);
-  renderAll();
-  el.saveStatus.textContent = 'save wiped.';
-});
-
-setInterval(() => saveState(state), 15000);
 
 el.offlineCloseBtn.addEventListener('click', () => {
   el.offlineBanner.classList.add('hidden');
 });
 
 window.addEventListener('beforeunload', () => saveState(state));
+setInterval(() => saveState(state), 15000);
 
 const offlineReport = processOfflineProgress(state);
 if (offlineReport) {
   const parts = [];
-  if (offlineReport.ptsGained > 0) parts.push(`+${formatNum(offlineReport.ptsGained)} pts`);
-  if (offlineReport.entropyGained > 0) parts.push(`+${formatNum(offlineReport.entropyGained)} entropy`);
-  if (offlineReport.rpGained > 0) parts.push(`+${formatNum(offlineReport.rpGained)} RP`);
+  if (D(offlineReport.ptsGained).gt(0)) parts.push(`+${formatNum(offlineReport.ptsGained)} pts`);
+  if (D(offlineReport.entropyGained).gt(0)) parts.push(`+${formatNum(offlineReport.entropyGained)} entropy`);
+  if (D(offlineReport.rpGained).gt(0)) parts.push(`+${formatNum(offlineReport.rpGained)} RP`);
+  if (D(offlineReport.ppGained).gt(0)) parts.push(`+${formatNum(offlineReport.ppGained)} PP`);
   const mins = Math.floor(offlineReport.elapsedSec / 60);
   const secs = offlineReport.elapsedSec % 60;
   const timeLabel = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
@@ -1107,7 +626,6 @@ if (offlineReport) {
   el.offlineBanner.classList.remove('hidden');
   saveState(state);
 }
-
 
 checkMilestones(state);
 initSlots();

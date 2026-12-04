@@ -1,3 +1,4 @@
+import { D } from '../bignum.js';
 import { REASCENSION_AP_REQ, REASCENSION_CB_REQ, REASCENSION_UPGRADES } from '../data.js';
 import {
   buyMaxReAscensionUpgrades,
@@ -29,7 +30,7 @@ export function initReAscension(ctx) {
     } else {
       rapReqStatus.textContent = `(subsequent R:AP requires ${formatNum(REASCENSION_CB_REQ)}+ CB — current: ${formatNum(state.compiledBytes)} CB)`;
     }
-    reascendBtn.disabled = pending <= 0;
+    reascendBtn.disabled = pending.lte(0);
   }
 
   function renderCompiler() {
@@ -73,7 +74,7 @@ export function initReAscension(ctx) {
       const level = state.reAscensionUpgrades[upg.id] || 0;
       const isMax = level >= upg.maxLevel;
       const cost = getReAscensionUpgradeCost(upg.id, level);
-      const canAfford = !isMax && state.reAscensionPoints >= cost;
+      const canAfford = !isMax && D(state.reAscensionPoints).gte(cost);
 
       const row = document.createElement('div');
       row.className = 'list-row';
@@ -89,8 +90,8 @@ export function initReAscension(ctx) {
       `;
 
       row.querySelector('.buy-btn').addEventListener('click', () => {
-        if (state.reAscensionPoints < cost || isMax) return;
-        state.reAscensionPoints -= cost;
+        if (D(state.reAscensionPoints).lt(cost) || isMax) return;
+        state.reAscensionPoints = D(state.reAscensionPoints).sub(cost);
         state.reAscensionUpgrades[upg.id] = level + 1;
         ensureCompilerSpecs(state);
         saveState(state);
@@ -104,7 +105,7 @@ export function initReAscension(ctx) {
   reascendBtn.addEventListener('click', () => {
     const state = ctx.getState();
     const pending = getPendingRAP(state);
-    if (pending <= 0) return;
+    if (pending.lte(0)) return;
     if (!confirm(`re:ascend for +${formatNum(pending)} R:AP? this resets AP, compiled bytes, and lower layers.`)) return;
     if (performReAscension(state)) {
       ctx.resetStageDisplay('re:ascension complete. compiler online.');

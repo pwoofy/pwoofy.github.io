@@ -59,12 +59,12 @@ export const ASCENSION_UPGRADES = [
     maxLevel: 15
   },
   {
-    id: 'autobuyers',
-    name: 'autobuyer suite',
-    desc: 'unlocks the autobuyer panel (buy auto-upgraders with RP, PP, and AP).',
+    id: 'apPpSynergy',
+    name: 'ascension resonance',
+    desc: 'current unspent AP multiplies PP gained on prestige.',
     baseCost: 5,
-    costScale: 1,
-    maxLevel: 1
+    costScale: 3.2,
+    maxLevel: 10
   },
   {
     id: 'keepPrestige',
@@ -130,36 +130,80 @@ export const AUTOBUYERS = [
   {
     id: 'autoRollUpg',
     name: 'auto-buy roll upgrades',
-    desc: 'automatically buys affordable roll upgrades.',
-    rpCost: 500,
-    ppCost: 50,
-    apCost: 0
+    desc: 'unlocks per-upgrade auto toggles for roll upgrades.',
+    rpCost: 15,
+    reqLayer: 'rebirth'
+  },
+  {
+    id: 'autoPtRules',
+    name: 'auto-buy point rules',
+    desc: 'automatically unlocks affordable standard (point-only) shop rules.',
+    rpCost: 25,
+    reqLayer: 'rebirth',
+    isRuleAuto: true
+  },
+  {
+    id: 'autoRpUpg',
+    name: 'auto-buy RP upgrades',
+    desc: 'unlocks per-upgrade auto toggles for rebirth upgrades.',
+    ppCost: 15,
+    reqLayer: 'prestige'
+  },
+  {
+    id: 'autoRpRules',
+    name: 'auto-buy RP rules',
+    desc: 'automatically unlocks affordable rebirth shop rules.',
+    ppCost: 25,
+    reqLayer: 'prestige',
+    isRuleAuto: true
   },
   {
     id: 'autoMutUpg',
     name: 'auto-buy mutator upgrades',
-    desc: 'automatically buys affordable mutator upgrades.',
-    rpCost: 0,
-    ppCost: 100,
-    apCost: 2
+    desc: 'unlocks per-upgrade auto toggles for mutator upgrades.',
+    apCost: 3,
+    reqLayer: 'ascension'
   },
   {
     id: 'autoSynths',
     name: 'auto-buy synths & tickspeed',
-    desc: 'automatically buys affordable synth tiers and tickspeed.',
-    rpCost: 0,
-    ppCost: 500,
-    apCost: 5
+    desc: 'unlocks per-tier auto toggles for synths and tickspeed.',
+    apCost: 5,
+    reqLayer: 'ascension'
   },
   {
-    id: 'autoRules',
-    name: 'auto-buy shop rules',
-    desc: 'automatically unlocks affordable standard, RP, and PP shop rules.',
-    rpCost: 0,
-    ppCost: 250,
-    apCost: 8
+    id: 'autoPpUpg',
+    name: 'auto-buy PP upgrades',
+    desc: 'unlocks per-upgrade auto toggles for prestige upgrades.',
+    apCost: 8,
+    reqLayer: 'ascension'
+  },
+  {
+    id: 'autoPpRules',
+    name: 'auto-buy PP rules',
+    desc: 'automatically unlocks affordable prestige shop rules.',
+    apCost: 10,
+    reqLayer: 'ascension',
+    isRuleAuto: true
+  },
+  {
+    id: 'autoApRules',
+    name: 'auto-buy AP rules',
+    desc: 'automatically unlocks affordable ascension shop rules.',
+    rapCost: 5,
+    reqLayer: 'reascension',
+    isRuleAuto: true
+  },
+  {
+    id: 'autoApUpg',
+    name: 'auto-buy AP upgrades',
+    desc: 'unlocks per-upgrade auto toggles for ascension upgrades.',
+    rapCost: 10,
+    reqLayer: 'reascension'
   }
+
 ];
+
 
 
 export const TRIALS = [
@@ -375,6 +419,14 @@ export const REBIRTH_UPGRADES = [
     baseCost: 3,
     costScale: 1,
     maxLevel: 1
+  },
+    {
+    id: 'rpPointSynergy',
+    name: 'rebirth resonance',
+    desc: 'current unspent RP multiplies all roll points (scales logarithmically).',
+    baseCost: 10,
+    costScale: 3.0,
+    maxLevel: 10
   }
 ];
 
@@ -426,6 +478,14 @@ export const PRESTIGE_UPGRADES = [
     baseCost: 3,
     costScale: 1,
     maxLevel: 1
+  },
+  {
+    id: 'ppRpSynergy',
+    name: 'prestige resonance',
+    desc: 'current unspent PP multiplies RP gained on rebirth.',
+    baseCost: 10,
+    costScale: 3.0,
+    maxLevel: 10
   },
   {
     id: 'mutator',
@@ -1136,6 +1196,14 @@ export const REASCENSION_UPGRADES = [
     costScale: 1,
     maxLevel: 1
   },
+  {
+    id: 'rapApSynergy',
+    name: 're:ascension resonance',
+    desc: 'current unspent R:AP multiplies AP gained on ascension.',
+    baseCost: 5,
+    costScale: 3.5,
+    maxLevel: 10
+  },
     {
     id: 'theFirewall',
     name: 'the firewall',
@@ -1143,7 +1211,40 @@ export const REASCENSION_UPGRADES = [
     baseCost: 1000,
     costScale: 1,
     maxLevel: 1
+  },
+  {
+    id: 'passivePp',
+    name: 'passive prestige',
+    desc: 'generates +2% of your pending PP per second per level (works offline).',
+    baseCost: 15,
+    costScale: 3.0,
+    maxLevel: 10
+  },
+  {
+    id: 'fwOverdrive',
+    name: 'firewall overdrive',
+    desc: '×2.5 Firewall ATK, DEF, and FP gain per level.',
+    baseCost: 50,
+    costScale: 2.8,
+    maxLevel: 20
+  },
+  {
+    id: 'fwSingularity',
+    name: 'firewall singularity',
+    desc: '×5 Firewall ATK & DEF and +0.02 Firewall exponent per level.',
+    baseCost: 1e12,
+    costScale: 10,
+    maxLevel: 25
+  },
+  {
+    id: 'rcHyperdrive',
+    name: 'reboot hyperdrive',
+    desc: '×4 Reboot Cycles (RC) and ×5 FP gain per level.',
+    baseCost: 5e12,
+    costScale: 12,
+    maxLevel: 25
   }
+
 
 ];
 
@@ -1201,5 +1302,282 @@ export const FIREWALL_UPGRADES = [
     baseCost: 15,
     costScale: 1.75,
     maxLevel: 50
+  },
+  {
+    id: 'rapBoost',
+    name: 'r:ap siphon',
+    desc: '×2.5 R:AP gained on re:ascension per level.',
+    baseCost: 50,
+    costScale: 2.5,
+    maxLevel: 30
+  },
+  {
+    id: 'rcBoost',
+    name: 'rc extractor',
+    desc: '×1.75 Reboot Cycles (RC) gained on reboot per level.',
+    baseCost: 1e12,
+    costScale: 4.0,
+    maxLevel: 30,
+    reqStage: 150
+  },
+  {
+    id: 'rcPower',
+    name: 'rc overdrive',
+    desc: '+0.12 to the RC passive ATK/DEF/FP boost exponent per level.',
+    baseCost: 5e12,
+    costScale: 5.0,
+    maxLevel: 20,
+    reqStage: 150
+  },
+  {
+    id: 'atkDefExp',
+    name: 'quantum payload',
+    desc: '+0.015 Firewall ATK & DEF exponent per level.',
+    baseCost: 2.5e13,
+    costScale: 6.0,
+    maxLevel: 20,
+    reqStage: 150
+  }
+];
+
+export const FIREWALL_MILESTONES = [
+  { stage: 10, name: 'auto-battler lv.1', desc: 'auto-strikes every 1.5s & auto-advances on stage clear.' },
+  { stage: 20, name: 'auto-battler lv.2', desc: 'auto-strikes every 1.2s & ×2 FP gain.' },
+  { stage: 25, name: 'reboot unlocked', desc: 'unlocks the Reboot reset layer inside the Firewall.' },
+  { stage: 30, name: 'auto-battler lv.3', desc: 'auto-strikes every 0.9s & +10% ATK/DEF per matched rule.' },
+  { stage: 40, name: 'auto-battler lv.4', desc: 'auto-strikes every 0.7s & ×2 Reboot Cycles (RC).' },
+  { stage: 50, name: 'auto-battler lv.5', desc: 'auto-strikes every 0.5s & unlocks FP Upgrades Autobuyer.' },
+  { stage: 60, name: 'auto-battler lv.6', desc: 'auto-strikes every 0.4s & ×2 FP gain.' },
+  { stage: 70, name: 'auto-battler lv.7', desc: 'auto-strikes every 0.3s & ×1.5 RC gain.' },
+  { stage: 80, name: 'auto-battler lv.8', desc: 'auto-strikes every 0.22s & ×2 FP gain.' },
+  { stage: 90, name: 'auto-battler lv.9', desc: 'auto-strikes every 0.15s & ×2 RC gain.' },
+  { stage: 100, name: 'auto-battler lv.10 (max)', desc: '10 strikes/sec & 25% chance to double-strike.' },
+  { stage: 150, name: 'tier 2 FP upgrades', desc: 'unlocks 3 new FP upgrades: RC Extractor, RC Overdrive, and Quantum Payload.' },
+  { stage: 200, name: 'critical strikes', desc: 'main-game Lucky Crit chance now applies to Firewall ATK.' },
+  { stage: 350, name: 'overflow damage', desc: 'excess kill damage carries over to the next enemy.' },
+  { stage: 500, name: 'research (phase 2)', desc: 'unlocks Research: The Pipeline.' },
+  { stage: 750, name: 'firewall exponent', desc: '^1.05 exponent to Firewall ATK & DEF.' },
+  { stage: 1000, name: 'the matrix (phase 3)', desc: 'unlocks Research: The Matrix.' }
+];
+
+export const REBOOT_UPGRADES = [
+  {
+    id: 'kernelOverclock',
+    name: 'kernel overclock',
+    desc: '^1.04 exponent to Firewall ATK & DEF per level.',
+    baseCost: 2,
+    costScale: 2.6,
+    maxLevel: 25
+  },
+  {
+    id: 'exploitScaling',
+    name: 'exploit scaling',
+    desc: 'softens enemy HP, ATK, and DEF scaling per stage.',
+    baseCost: 3,
+    costScale: 3.0,
+    maxLevel: 15
+  },
+  {
+    id: 'gauntletCompress',
+    name: 'gauntlet compression',
+    desc: '-1 enemy required per stage (min 1).',
+    baseCost: 5,
+    costScale: 4.5,
+    maxLevel: 4
+  },
+  {
+    id: 'warmBoot',
+    name: 'warm boot',
+    desc: 'start at +15% of your highest ever stage after Reboot (max 75%).',
+    baseCost: 4,
+    costScale: 3.2,
+    maxLevel: 5
+  },
+  {
+    id: 'wallBreaker',
+    name: 'wall breaker',
+    desc: 'softens the Stage 750+ difficulty wall by 15% per level.',
+    baseCost: 1e15,
+    costScale: 10,
+    maxLevel: 10
+  },
+  {
+    id: 'fluxSync',
+    name: 'flux sync',
+    desc: '+20% to Flux\'s Firewall exponent bonus per level.',
+    baseCost: 5e15,
+    costScale: 15,
+    maxLevel: 10
+  },
+  {
+    id: 'omegaKernel',
+    name: 'omega kernel',
+    desc: '+0.10 Firewall ATK & DEF exponent and ×10 FP gain per level.',
+    baseCost: 2.5e16,
+    costScale: 20,
+    maxLevel: 10
+  }
+];
+
+export const PIPELINE_OPERATORS = [
+  { id: 'reverse', name: 'reverse', desc: 'reverses the string.', starter: true },
+  { id: 'swapCase', name: 'swap case', desc: 'flips a-z <-> A-Z.', starter: true },
+  { id: 'caesar1', name: 'caesar +1', desc: 'shifts letters & digits by +1.', starter: true },
+  { id: 'mirrorLeft', name: 'mirror left', desc: 'mirrors first half onto second half (makes palindrome).', starter: false },
+  { id: 'stripVowels', name: 'strip vowels', desc: 'removes a, e, i, o, u (any case).', starter: false },
+  { id: 'sortAscii', name: 'sort ascii', desc: 'sorts characters in ascending ASCII order.', starter: false },
+  { id: 'caesar3', name: 'caesar +3', desc: 'shifts letters & digits by +3.', starter: false }
+];
+
+export const RESEARCH_UPGRADES = [
+  {
+    id: 'pipelineSlots',
+    name: 'pipeline slots',
+    desc: '+1 operator slot in the pipeline (2 -> 4).',
+    baseCost: 10,
+    costScale: 4.0,
+    maxLevel: 2
+  },
+  {
+    id: 'unlockOps',
+    name: 'advanced operators',
+    desc: 'unlocks Mirror Left, Strip Vowels, Sort ASCII, and Caesar +3 (1 per level).',
+    baseCost: 8,
+    costScale: 2.5,
+    maxLevel: 4
+  },
+  {
+    id: 'streakShield',
+    name: 'streak shield',
+    desc: 'allows rerolling a contract without resetting your pipeline streak.',
+    baseCost: 25,
+    costScale: 1,
+    maxLevel: 1
+  },
+  {
+    id: 'fluxAmp',
+    name: 'flux amplifier',
+    desc: '×1.5 Flux gained per contract.',
+    baseCost: 15,
+    costScale: 2.4,
+    maxLevel: 20
+  }
+];
+
+export const MATRIX_UPGRADES = [
+  {
+    id: 'diagonalTrace',
+    name: 'diagonal trace',
+    desc: 'allows tracing paths diagonally across the 4×4 grid.',
+    baseCost: 15,
+    costScale: 1,
+    maxLevel: 1
+  },
+  {
+    id: 'wildcardTiles',
+    name: 'wildcard nodes',
+    desc: '+1 wildcard tile per board (bridges any gap & +25% carve score).',
+    baseCost: 25,
+    costScale: 3.0,
+    maxLevel: 4
+  },
+  {
+    id: 'boardRerolls',
+    name: 'grid reroll',
+    desc: '+1 in-place reroll of remaining uncarved tiles per board.',
+    baseCost: 10,
+    costScale: 2.2,
+    maxLevel: 5
+  },
+  {
+    id: 'mcAmp',
+    name: 'core resonance',
+    desc: '×1.5 Matrix Cores (MC) gained per board cashout.',
+    baseCost: 20,
+    costScale: 2.5,
+    maxLevel: 20
+  }
+];
+
+export const DEFEAT_HIM_COST = 100000;
+
+export const TRANSCENDENCE_UPGRADES = [
+  {
+    id: 'eternalLayers',
+    name: 'eternal architecture',
+    desc: 'keep Firewall, Research, and Matrix unlocked permanently after Transcending.',
+    baseCost: 1,
+    costScale: 1,
+    maxLevel: 1
+  },
+  {
+    id: 'cosmicScale',
+    name: 'cosmic scale',
+    desc: '×10 to all lower currencies (Points, RP, PP, AP, R:AP, FP, RC, Flux, MC) per level.',
+    baseCost: 2,
+    costScale: 3.0,
+    maxLevel: 20
+  },
+  {
+    id: 'loomThreads',
+    name: 'loom capacity',
+    desc: '+1 active Reality Thread slot in The Loom (1 -> 5).',
+    baseCost: 3,
+    costScale: 4.0,
+    maxLevel: 4
+  },
+  {
+    id: 'tpAmplifier',
+    name: 'transcendent resonance',
+    desc: '×2.5 TP gained on Transcendence per level.',
+    baseCost: 5,
+    costScale: 4.0,
+    maxLevel: 20
+  }
+];
+
+export const LOOM_THREADS = [
+  { id: 'crimson', name: 'crimson thread', desc: '×50 Firewall ATK/DEF & ^1.06 Firewall exponent.' },
+  { id: 'gilded', name: 'gilded thread', desc: '×1,000 Points, RP, and PP gain.' },
+  { id: 'entropy', name: 'entropy thread', desc: '×1,000 Synth speed and AP gain.' },
+  { id: 'byte', name: 'byte thread', desc: '×50 Compiled Bytes and R:AP gain.' },
+  { id: 'flux', name: 'flux thread', desc: '×15 Flux gained per Research contract.' },
+  { id: 'matrix', name: 'matrix thread', desc: '×8 Matrix Cores (MC) gained per board.' }
+];
+
+export const SINGULARITY_TP_REQ = 1000;
+
+export const SINGULARITY_UPGRADES = [
+  {
+    id: 'eternalLoom',
+    name: 'eternal loom',
+    desc: 'keep Firewall, Research, Matrix, and Loom unlocked permanently after Singularity.',
+    baseCost: 1,
+    costScale: 1,
+    maxLevel: 1
+  },
+  {
+    id: 'tachyonAmp',
+    name: 'tachyon accelerator',
+    desc: '×5 Tachyon Shard & Dilated Time gain per level.',
+    baseCost: 2,
+    costScale: 3.5,
+    maxLevel: 20
+  },
+  {
+    id: 'dilationPower',
+    name: 'chronos resonance',
+    desc: '+0.08 to Dilated Time\'s global exponent bonus per level.',
+    baseCost: 5,
+    costScale: 4.5,
+    maxLevel: 15
+  },
+  {
+    id: 'spMultiplier',
+    name: 'singularity collapse',
+    desc: '×3 Singularity Points (SP) gained on Singularity per level.',
+    baseCost: 10,
+    costScale: 5.0,
+    maxLevel: 20
   }
 ];

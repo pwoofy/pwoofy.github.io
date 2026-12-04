@@ -43,6 +43,14 @@ permalink: /stringle/
           <span class="sep">|</span>
           <span>R:AP: <strong id="rap-display" class="rap-text">0</strong></span>
         </span>
+        <span id="tp-header-wrap" class="hidden">
+          <span class="sep">|</span>
+          <span>TP: <strong id="tp-display" class="tp-text">0</strong></span>
+        </span>
+        <span id="sp-header-wrap" class="hidden">
+          <span class="sep">|</span>
+          <span>SP: <strong id="sp-display" class="sp-text">0</strong></span>
+        </span>
       </div>
       <div id="active-trial-banner" class="trial-banner hidden"></div>
     </header>
@@ -61,6 +69,10 @@ permalink: /stringle/
       <button id="trials-stage-btn" class="stage-tab-btn hidden" data-stage="trials">trials</button>
       <button id="compiler-stage-btn" class="stage-tab-btn hidden" data-stage="compiler">compiler</button>
       <button id="firewall-stage-btn" class="stage-tab-btn hidden" data-stage="firewall">firewall</button>
+      <button id="research-stage-btn" class="stage-tab-btn hidden" data-stage="research">research</button>
+      <button id="matrix-stage-btn" class="stage-tab-btn hidden" data-stage="matrix">matrix</button>
+      <button id="loom-stage-btn" class="stage-tab-btn hidden" data-stage="loom">loom</button>
+      <button id="singularity-stage-btn" class="stage-tab-btn hidden" data-stage="singularity">dilation</button>
     </div>
 
     <section id="stage-roll" class="roll-box">
@@ -140,14 +152,18 @@ permalink: /stringle/
       <div class="synth-header-box">
         <div class="synth-stats">
           <div>entropy: <strong id="synth-entropy" class="synth-text">0</strong> <span id="synth-eps" class="dim">(+0/s)</span></div>
-          <div class="dim">boosting all roll points by <strong id="synth-boost" class="synth-text">×1.00</strong></div>
+          <div class="dim">boosting all roll points by <strong id="synth-boost" class="synth-text">x1.00</strong></div>
         </div>
         <div class="list-row-right">
           <span id="synth-tick-cost" class="cost-label synth-text">100 entropy</span>
-          <button id="synth-tick-btn" class="buy-btn" disabled>tickspeed (×1.00)</button>
+          <button id="synth-tick-btn" class="buy-btn" disabled>tickspeed (x1.00)</button>
+          <button id="synth-tick-auto-btn" class="auto-mini-btn hidden">auto: on</button>
         </div>
       </div>
-      <div class="buy-max-bar"><button id="buy-max-synth-btn" class="mini-btn">buy max synths</button></div>
+      <div class="buy-max-bar">
+        <button id="toggle-all-synth-auto" class="mini-btn hidden">auto: all off</button>
+        <button id="buy-max-synth-btn" class="mini-btn">buy max synths</button>
+      </div>
       <div id="synth-list"></div>
     </section>
 
@@ -169,7 +185,7 @@ permalink: /stringle/
       <div id="compiler-specs-grid" class="trials-grid"></div>
     </section>
     
-    <section id="stage-firewall" class="roll-box hidden">
+        <section id="stage-firewall" class="roll-box hidden">
       <div class="fw-top">
         <span>the firewall // FP: <strong id="fw-fp-display" class="fw-text">0</strong> <span class="dim">(CB/R:AP <strong id="fw-synergy-display" class="fw-text">×1.00</strong>)</span></span>
         <div class="fw-stage-nav">
@@ -206,15 +222,121 @@ permalink: /stringle/
 
       <div class="roll-actions">
         <button id="fw-strike-btn" class="btn fw-btn primary">strike</button>
+        <button id="fw-auto-btn" class="btn hidden">auto-battle: on</button>
         <button id="fw-restart-btn" class="btn">restart stage (heal)</button>
       </div>
 
-      <div class="fw-upg-header">
-        <span class="dim">FP upgrades</span>
-        <button id="buy-max-fw-btn" class="mini-btn">buy max</button>
+      <div class="sub-tabs" style="margin-top: 12px;">
+        <button class="fw-subtab-btn active" data-fw-tab="upgrades">FP upgrades</button>
+        <button class="fw-subtab-btn" data-fw-tab="milestones">milestones</button>
+        <button id="fw-reboot-tab-btn" class="fw-subtab-btn hidden" data-fw-tab="reboot">reboot</button>
       </div>
-      <div id="fw-upgrades-list" class="fw-upgrades-grid"></div>
+
+      <div id="fw-tab-upgrades">
+        <div class="fw-upg-header">
+          <span class="dim">FP upgrades</span>
+          <div>
+            <button id="toggle-all-fw-auto" class="mini-btn hidden">auto: all off</button>
+            <button id="buy-max-fw-btn" class="mini-btn">buy max</button>
+          </div>
+        </div>
+        <div id="fw-upgrades-list" class="fw-upgrades-grid"></div>
+      </div>
+
+      <div id="fw-tab-milestones" class="hidden">
+        <div id="fw-milestones-list" style="margin-top: 8px;"></div>
+      </div>
+
+      <div id="fw-tab-reboot" class="hidden">
+        <div class="fw-upg-header">
+          <span>reboot cycles: <strong id="fw-rc-display" class="fw-text">0</strong> <span id="fw-rc-boost" class="dim">(×1.00 FP &amp; ATK/DEF)</span></span>
+          <button id="fw-reboot-btn" class="buy-btn" disabled>reboot (+0 RC)</button>
+        </div>
+        <div class="buy-max-bar"><button id="buy-max-rc-btn" class="mini-btn">buy max RC upgrades</button></div>
+        <div id="fw-reboot-list" class="fw-upgrades-grid"></div>
+      </div>
     </section>
+
+        <section id="stage-research" class="roll-box hidden">
+      <div class="fw-top">
+        <span>research // flux: <strong id="res-flux-display" class="synth-text">0</strong> | streak: <strong id="res-streak-display">0</strong></span>
+        <span id="res-boost-display" class="dim">FW/RC ×1.00 | CB/R:AP ×1.00</span>
+      </div>
+      <div class="fw-unit" style="margin-bottom: 10px;">
+        <div class="fw-bar-top">
+          <span>contract: <strong id="res-contract-label" class="synth-text">--</strong></span>
+          <button id="res-reroll-btn" class="mini-btn">reroll</button>
+        </div>
+      </div>
+      <div id="res-picker" class="mutator-picker" style="margin-bottom: 10px;"></div>
+      <div id="res-op-slots" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"></div>
+      <div class="fw-terminal">
+        <div class="dim" style="font-size:0.75rem;">in: <span id="res-input-view">--</span></div>
+        <div id="res-output-view" class="fw-strike-str">--</div>
+      </div>
+      <div class="roll-actions">
+        <button id="res-submit-btn" class="btn primary" disabled>submit contract</button>
+      </div>
+      <div class="fw-upg-header"><span class="dim">research upgrades</span></div>
+      <div id="res-upgrades-list" class="fw-upgrades-grid"></div>
+    </section>
+
+    <section id="stage-matrix" class="roll-box hidden">
+      <div class="fw-top">
+        <span>the matrix // MC: <strong id="mtx-mc-display" class="mtx-text">0</strong> | overdrives: <strong id="mtx-od-count" class="mtx-text">0</strong> <span class="dim">(×2.5 base pts)</span></span>
+        <span id="mtx-boost-display" class="dim">Fold +0.000 | Flux ×1.00</span>
+      </div>
+
+      <div class="mtx-loader-bar">
+        <button id="mtx-fresh-btn" class="mini-btn" style="margin-left:0;">fresh 16-char board</button>
+        <div id="mtx-picker" class="mutator-picker"></div>
+      </div>
+
+      <div class="mtx-workspace">
+        <div id="mtx-grid" class="mtx-grid"></div>
+        <div class="mtx-side">
+          <div class="fw-terminal">
+            <div id="mtx-trace-str" class="fw-strike-str mtx-text">----</div>
+            <div id="mtx-trace-preview" class="fw-combat-log">trace 4+ adjacent tiles.</div>
+          </div>
+          <div class="mtx-actions">
+            <button id="mtx-carve-btn" class="btn primary" disabled>carve path</button>
+            <button id="mtx-clear-path-btn" class="btn" disabled>clear</button>
+            <button id="mtx-reroll-btn" class="btn" disabled>reroll left (0)</button>
+            <button id="mtx-cashout-btn" class="btn mtx-btn" disabled>cash out (+0 MC)</button>
+          </div>
+          <div id="mtx-status" class="dim" style="font-size:0.78rem;margin:6px 0;"></div>
+          <div id="mtx-carved-list" class="history-list" style="max-height:110px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div class="fw-upg-header"><span class="dim">matrix upgrades</span></div>
+      <div id="mtx-upgrades-list" class="fw-upgrades-grid"></div>
+    </section>
+
+    <section id="stage-loom" class="roll-box hidden">
+      <div class="mutator-top">
+        <span>the loom // active threads: <strong id="loom-thread-count" class="tp-text">0/1</strong></span>
+      </div>
+      <p class="dim" style="margin-bottom: 12px;">weave Reality Threads to channel Transcendence power into specific layers. swap them freely at any time.</p>
+      <div id="loom-threads-list" class="trials-grid"></div>
+    </section>
+
+    <section id="stage-singularity" class="roll-box hidden">
+      <div class="fw-top">
+        <span>time dilation // tachyon shards: <strong id="sing-ts-display" class="sp-text">0</strong></span>
+        <span>dilated time: <strong id="sing-dt-display" class="sp-text">0</strong> <span id="sing-dt-rate" class="dim">(+0/s)</span></span>
+      </div>
+      <div class="fw-unit" style="margin-bottom: 10px;">
+        <div class="fw-bar-top">
+          <span>global exponent (Points, Firewall, TP): <strong id="sing-dt-exp" class="sp-text">^1.000</strong></span>
+          <button id="sing-dilate-btn" class="btn sp-btn">dilate reality</button>
+        </div>
+        <div id="sing-dilate-status" class="dim" style="font-size:0.8rem;margin-top:6px;">enter Dilation to compress multipliers (^0.55) and earn Tachyon Shards (TS) from dilated Points.</div>
+      </div>
+    </section>
+
+
 
 
 
@@ -232,6 +354,8 @@ permalink: /stringle/
       <button id="prestige-tab-btn" class="tab-btn hidden" data-tab="prestige">prestige</button>
       <button id="ascension-tab-btn" class="tab-btn hidden" data-tab="ascension">ascension</button>
       <button id="reascension-tab-btn" class="tab-btn hidden" data-tab="reascension">re:ascension</button>
+      <button id="transcendence-tab-btn" class="tab-btn hidden" data-tab="transcendence">transcendence</button>
+      <button id="singularity-tab-btn" class="tab-btn hidden" data-tab="singularity">singularity</button>
       <button class="tab-btn" data-tab="index">index [<span id="index-count">0/0</span>]</button>
       <button class="tab-btn" data-tab="milestones">milestones [<span id="milestone-count">0/0</span>]</button>
       <button class="tab-btn" data-tab="stats">stats</button>
@@ -241,6 +365,7 @@ permalink: /stringle/
 
     <section id="tab-upgrades" class="tab-content active">
       <div class="sub-tabs">
+        <button id="auto-upg-subtab-btn" class="sub-tab-btn hidden" data-subtab="auto-upg">automation</button>
         <button class="sub-tab-btn active" data-subtab="roll-upg">roll upgrades</button>
         <button id="mutator-upg-subtab-btn" class="sub-tab-btn hidden" data-subtab="mutator-upg">mutator upgrades</button>
       </div>
@@ -256,14 +381,24 @@ permalink: /stringle/
             <button id="overclock-btn" class="buy-btn" disabled>activate</button>
           </div>
         </div>
-        <div class="buy-max-bar"><button id="buy-max-roll-btn" class="mini-btn">buy max</button></div>
+        <div class="buy-max-bar">
+          <button id="toggle-all-roll-auto" class="mini-btn hidden">auto: all off</button>
+          <button id="buy-max-roll-btn" class="mini-btn">buy max</button>
+        </div>
         <div id="upgrades-list"></div>
       </div>
 
       <div id="subtab-mutator-upg" class="sub-tab-content">
-        <div class="buy-max-bar"><button id="buy-max-mut-btn" class="mini-btn">buy max</button></div>
+        <div class="buy-max-bar">
+          <button id="toggle-all-mut-auto" class="mini-btn hidden">auto: all off</button>
+          <button id="buy-max-mut-btn" class="mini-btn">buy max</button>
+        </div>
         <div id="mutator-upgrades-list"></div>
       </div>
+      <div id="subtab-auto-upg" class="sub-tab-content">
+        <div id="automation-list"></div>
+      </div>
+
     </section>
 
     <section id="tab-catalog" class="tab-content"></section>
@@ -280,7 +415,10 @@ permalink: /stringle/
         </div>
         <button id="rebirth-btn" class="btn rp-btn" disabled>rebirth</button>
       </div>
-      <div class="buy-max-bar"><button id="buy-max-rp-btn" class="mini-btn">buy max RP upgrades</button></div>
+      <div class="buy-max-bar">
+        <button id="toggle-all-rp-auto" class="mini-btn hidden">auto: all off</button>
+        <button id="buy-max-rp-btn" class="mini-btn">buy max RP upgrades</button>
+      </div>
       <div id="rebirth-upgrades-list"></div>
     </section>
 
@@ -296,7 +434,10 @@ permalink: /stringle/
         </div>
         <button id="prestige-btn" class="btn pp-btn" disabled>prestige</button>
       </div>
-      <div class="buy-max-bar"><button id="buy-max-pp-btn" class="mini-btn">buy max PP upgrades</button></div>
+      <div class="buy-max-bar">
+        <button id="toggle-all-pp-auto" class="mini-btn hidden">auto: all off</button>
+        <button id="buy-max-pp-btn" class="mini-btn">buy max PP upgrades</button>
+      </div>
       <div id="prestige-upgrades-list"></div>
     </section>
 
@@ -313,12 +454,10 @@ permalink: /stringle/
         <button id="ascension-btn" class="btn ap-btn" disabled>ascend</button>
       </div>
 
-      <div id="autobuyers-panel" class="autobuyers-panel hidden">
-        <div class="viewer-heading">autobuyers</div>
-        <div id="autobuyers-list"></div>
+      <div class="buy-max-bar">
+        <button id="toggle-all-ap-auto" class="mini-btn hidden">auto: all off</button>
+        <button id="buy-max-ap-btn" class="mini-btn">buy max AP upgrades</button>
       </div>
-
-      <div class="buy-max-bar"><button id="buy-max-ap-btn" class="mini-btn">buy max AP upgrades</button></div>
       <div id="ascension-upgrades-list"></div>
     </section>
 
@@ -336,6 +475,38 @@ permalink: /stringle/
       </div>
       <div class="buy-max-bar"><button id="buy-max-rap-btn" class="mini-btn">buy max R:AP upgrades</button></div>
       <div id="reascension-upgrades-list"></div>
+    </section>
+
+    <section id="tab-transcendence" class="tab-content">
+      <div class="transcendence-box">
+        <div class="rebirth-info">
+          <div class="transcendence-title">transcendence reset</div>
+          <p class="dim">resets EVERYTHING before Transcendence (Points, RP, PP, AP, R:AP, Firewall, Research, and Matrix) in exchange for Transcendence Points (TP) and access to <strong>The Loom</strong>.</p>
+          <div class="rebirth-preview">
+            pending gain: <strong id="pending-tp" class="tp-text">0 TP</strong>
+            <span id="tp-req-status" class="dim"></span>
+          </div>
+        </div>
+        <button id="transcend-btn" class="btn tp-btn" disabled>transcend</button>
+      </div>
+      <div class="buy-max-bar"><button id="buy-max-tp-btn" class="mini-btn">buy max TP upgrades</button></div>
+      <div id="transcendence-upgrades-list"></div>
+    </section>
+
+    <section id="tab-singularity" class="tab-content">
+      <div class="singularity-box">
+        <div class="rebirth-info">
+          <div class="singularity-title">singularity collapse</div>
+          <p class="dim">collapses Transcendence and all lower layers into <strong>Singularity Points (SP)</strong>, unlocking <strong>Time Dilation</strong> and Tachyon Shards. requires <strong>1,000 TP</strong>.</p>
+          <div class="rebirth-preview">
+            pending gain: <strong id="pending-sp" class="sp-text">0 SP</strong>
+            <span id="sp-req-status" class="dim"></span>
+          </div>
+        </div>
+        <button id="singularity-btn" class="btn sp-btn" disabled>collapse</button>
+      </div>
+      <div class="buy-max-bar"><button id="buy-max-sp-btn" class="mini-btn">buy max SP upgrades</button></div>
+      <div id="singularity-upgrades-list"></div>
     </section>
 
     <section id="tab-index" class="tab-content">
@@ -480,6 +651,38 @@ permalink: /stringle/
       <div class="debug-btns">
         <button class="mini-btn" data-debug-entropy="1e39">+1Dd ent</button>
         <button class="mini-btn" data-debug-synths="10">+10 all synths</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label fw-text">firewall (FP, RC &amp; stage)</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-fp="1e6">+1M FP</button>
+        <button class="mini-btn" data-debug-fp="1e18">+1Qn FP</button>
+        <button class="mini-btn" data-debug-rc="1e16">+10qd RC</button>
+      </div>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-fw-stage="150">stg 150</button>
+        <button class="mini-btn" data-debug-fw-stage="500">stg 500</button>
+        <button class="mini-btn" data-debug-fw-stage="750">stg 750</button>
+        <button class="mini-btn" data-debug-fw-stage="1000">stg 1000</button>
+        <button class="mini-btn" data-debug-fw-stage="1001">stg 1001</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label mtx-text">research &amp; matrix</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-flux="1000">+1k Flux</button>
+        <button class="mini-btn" data-debug-mc="100000">+100k MC</button>
+        <button id="debug-defeat-architect-btn" class="mini-btn">defeat architect</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label tp-text">transcendence &amp; singularity</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-tp="10">+10 TP</button>
+        <button class="mini-btn" data-debug-tp="1000">+1k TP</button>
+        <button class="mini-btn" data-debug-sp="10">+10 SP</button>
+        <button class="mini-btn" data-debug-dt="1000">+1k DT</button>
       </div>
     </div>
     <div class="debug-group">
