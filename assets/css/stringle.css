@@ -1454,3 +1454,16 @@ body::after {
     grid-template-columns: 1fr;
   }
 }
+
+.offline-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #181414;
+  border: 1px solid #66ff99;
+  color: #dfd0d0;
+  font-size: 0.82rem;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+}

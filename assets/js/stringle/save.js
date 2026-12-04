@@ -16,6 +16,7 @@ export function createDefaultState() {
     totalPrestiges: 0,
     ascensionPoints: 0,
     totalAscensions: 0,
+    lastSaveTime: Date.now(),
     reAscensionPoints: 0,
     totalReAscensions: 0,
     compiledBytes: 0,
@@ -82,7 +83,8 @@ export function createDefaultState() {
       apAmplifier: 0,
       synthOverdrive: 0,
       ppCascade: 0,
-      entropyExp: 0
+      entropyExp: 0,
+      passiveRp: 0
     },
     reAscensionUpgrades: {
       realityFold: 0,
@@ -163,6 +165,7 @@ function mergeParsed(parsed) {
     totalRebirths: typeof parsed.totalRebirths === 'number' ? parsed.totalRebirths : 0,
     prestigePoints: typeof parsed.prestigePoints === 'number' ? parsed.prestigePoints : 0,
     totalPrestiges: typeof parsed.totalPrestiges === 'number' ? parsed.totalPrestiges : 0,
+    lastSaveTime: typeof parsed.lastSaveTime === 'number' ? parsed.lastSaveTime : Date.now(),
     ascensionPoints: typeof parsed.ascensionPoints === 'number' ? parsed.ascensionPoints : 0,
     totalAscensions: typeof parsed.totalAscensions === 'number' ? parsed.totalAscensions : 0,
     reAscensionPoints: typeof parsed.reAscensionPoints === 'number' ? parsed.reAscensionPoints : 0,
@@ -219,12 +222,14 @@ export function loadState() {
 
 export function saveState(state) {
   try {
+    state.lastSaveTime = Date.now();
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch {
     return false;
   }
   return true;
 }
+
 
 export function exportSaveString(state) {
   return btoa(unescape(encodeURIComponent(JSON.stringify(state))));

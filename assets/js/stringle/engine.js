@@ -858,7 +858,8 @@ export function performReAscension(state) {
       apAmplifier: 0,
       synthOverdrive: 0,
       ppCascade: 0,
-      entropyExp: 0
+      entropyExp: 0,
+      passiveRp: 0
     };
   }
 
@@ -1079,4 +1080,56 @@ export function buyMaxFirewallUpgrades(state) {
     getFirewallUpgradeCost,
     (id) => { if (id === 'maxHp') state.firewallPlayerHp += 30; }
   );
+}
+
+export function getPassiveRPPerSec(state) {
+  const lvl = state.ascensionUpgrades.passiveRp || 0;
+  if (lvl <= 0) return 0;
+  return getPendingRP(state) * (lvl * 0.02);
+}
+
+export function tickPassiveRP(state, dtSec) {
+  const rate = getPassiveRPPerSec(state);
+  if (rate <= 0 || dtSec <= 0) return 0;
+  const gain = rate * dtSec;
+  state.rebirthPoints += gain;
+  return gain;
+}
+
+export function processOfflineProgress(state) {
+  const now = Date.now();
+  const last = state.lastSaveTime || now;
+  const elapsedSec = Math.min(86400, Math.floor((now - last) / 1000));
+  if (elapsedSec < 10) return null;
+
+  const startPts = state.points;
+  const startEnt = state.entropy || 0;
+  const startRp = state.rebirthPoints;
+
+  if (state.upgrades.autoRoll > 0 && state.autoEnabled) {
+    const cdMs = getCooldownMs(state);
+    const estRolls = Math.floor((elapsedSec * 1000) / cdMs);
+    const avgPerRoll = Math.max(getMultiplier(state) * 18, state.bestRoll * 0.12);
+    const ptsGain = Math.floor(estRolls * avgPerRoll * 0.5);
+    state.points += ptsGain;
+    state.totalPointsEarned += ptsGain;
+  }
+
+  if ((state.prestigeUpgrades.synthesizers || 0) > 0 && state.activeTrial !== 't_no_synths') {
+    const steps = 10;
+    const dt = elapsedSec / steps;
+    for (let i = 0; i < steps; i++) {
+      tickSynths(state, dt);
+    }
+  }
+
+  tickPassiveRP(state, elapsedSec);
+  state.lastSaveTime = now;
+
+  const ptsGained = state.points - startPts;
+  const entropyGained = (state.entropy || 0) - startEnt;
+  const rpGained = state.rebirthPoints - startRp;
+
+  if (ptsGained <= 0 && entropyGained <= 0 && rpGained <= 0) return null;
+  return { elapsedSec, ptsGained, entropyGained, rpGained };
 }

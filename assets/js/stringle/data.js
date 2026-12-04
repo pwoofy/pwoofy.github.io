@@ -113,7 +113,16 @@ export const ASCENSION_UPGRADES = [
     baseCost: 250,
     costScale: 5.0,
     maxLevel: 10
+  },  
+  {
+    id: 'passiveRp',
+    name: 'passive rebirth',
+    desc: 'generates +2% of your pending RP per second per level (works offline).',
+    baseCost: 10,
+    costScale: 3.0,
+    maxLevel: 10
   }
+
 
 ];
 

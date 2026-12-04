@@ -38,7 +38,9 @@ import {
   isOverclockActive,
   randomChar,
   runAutobuyers,
-  tickSynths
+  tickSynths,
+  processOfflineProgress,
+  tickPassiveRP
 } from './engine.js';
 import { formatNum } from './format.js';
 import {
@@ -143,7 +145,11 @@ const el = {
   saveStatus: document.getElementById('save-status'),
   exportBtn: document.getElementById('export-btn'),
   importBtn: document.getElementById('import-btn'),
-  resetBtn: document.getElementById('reset-btn')
+  resetBtn: document.getElementById('reset-btn'),
+  offlineBanner: document.getElementById('offline-banner'),
+  offlineText: document.getElementById('offline-text'),
+  offlineCloseBtn: document.getElementById('offline-close-btn'),
+
 };
 
 function playTone(freq, duration, type = 'square', vol = 0.03) {
@@ -859,6 +865,11 @@ function tickLoop() {
 
   if ((state.prestigeUpgrades.synthesizers || 0) > 0) {
     tickSynths(state, dtSec);
+    if ((state.ascensionUpgrades.passiveRp || 0) > 0) {
+      if (tickPassiveRP(state, dtSec) > 0) {
+        el.rpDisplay.textContent = formatNum(state.rebirthPoints);
+      }
+    }
     mechanicsUI.updateSynthsInPlace();
   }
 
@@ -1076,6 +1087,27 @@ el.resetBtn.addEventListener('click', () => {
 });
 
 setInterval(() => saveState(state), 15000);
+
+el.offlineCloseBtn.addEventListener('click', () => {
+  el.offlineBanner.classList.add('hidden');
+});
+
+window.addEventListener('beforeunload', () => saveState(state));
+
+const offlineReport = processOfflineProgress(state);
+if (offlineReport) {
+  const parts = [];
+  if (offlineReport.ptsGained > 0) parts.push(`+${formatNum(offlineReport.ptsGained)} pts`);
+  if (offlineReport.entropyGained > 0) parts.push(`+${formatNum(offlineReport.entropyGained)} entropy`);
+  if (offlineReport.rpGained > 0) parts.push(`+${formatNum(offlineReport.rpGained)} RP`);
+  const mins = Math.floor(offlineReport.elapsedSec / 60);
+  const secs = offlineReport.elapsedSec % 60;
+  const timeLabel = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+  el.offlineText.textContent = `welcome back (${timeLabel} offline): ${parts.join(' | ')}`;
+  el.offlineBanner.classList.remove('hidden');
+  saveState(state);
+}
+
 
 checkMilestones(state);
 initSlots();
