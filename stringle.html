@@ -1,0 +1,497 @@
+---
+layout: null
+permalink: /stringle/
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>stringle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/stringle.css">
+</head>
+<body>
+  <div class="page">
+    <div class="top-nav">
+      <a href="/">&larr; pwoofy.me</a>
+      <div class="top-nav-right">
+        <button id="sfx-btn" class="link-btn">[sfx: off]</button>
+        <span id="none-chance-top">[None] chance: 25%</span>
+      </div>
+    </div>
+
+    <header class="hero">
+      <h1 class="game-title">stringle</h1>
+      <div class="points-line">
+        <span>points: <strong id="points-display">0</strong></span>
+        <span id="rp-header-wrap" class="hidden">
+          <span class="sep">|</span>
+          <span>RP: <strong id="rp-display" class="rp-text">0</strong></span>
+        </span>
+        <span id="pp-header-wrap" class="hidden">
+          <span class="sep">|</span>
+          <span>PP: <strong id="pp-display" class="pp-text">0</strong></span>
+        </span>
+        <span id="ap-header-wrap" class="hidden">
+          <span class="sep">|</span>
+          <span>AP: <strong id="ap-display" class="ap-text">0</strong></span>
+        </span>
+        <span id="rap-header-wrap" class="hidden">
+          <span class="sep">|</span>
+          <span>R:AP: <strong id="rap-display" class="rap-text">0</strong></span>
+        </span>
+      </div>
+      <div id="active-trial-banner" class="trial-banner hidden"></div>
+    </header>
+
+    <div class="stage-tabs">
+      <button class="stage-tab-btn active" data-stage="roll">roll</button>
+      <button class="stage-tab-btn" data-stage="viewer">viewer</button>
+      <button id="mutator-stage-btn" class="stage-tab-btn hidden" data-stage="mutator">mutator</button>
+      <button id="synth-stage-btn" class="stage-tab-btn hidden" data-stage="synth">synth</button>
+      <button id="trials-stage-btn" class="stage-tab-btn hidden" data-stage="trials">trials</button>
+      <button id="compiler-stage-btn" class="stage-tab-btn hidden" data-stage="compiler">compiler</button>
+      <button id="firewall-stage-btn" class="stage-tab-btn hidden" data-stage="firewall">firewall</button>
+    </div>
+
+    <section id="stage-roll" class="roll-box">
+      <div class="roll-meta">
+        <span id="pool-meta">a-z, A-Z, 0-9 (62 chars, max 16)</span>
+        <div class="roll-meta-right">
+          <span id="filter-meta" class="hidden">filters: <strong id="filter-count" class="pp-text">0/1</strong> <button id="clear-filters-btn" class="link-btn">[clear]</button></span>
+          <span id="length-display">len: --</span>
+        </div>
+      </div>
+
+      <div id="slots-container" class="slots-container"></div>
+
+      <div class="roll-actions">
+        <button id="roll-btn" class="btn primary">roll [space]</button>
+        <button id="auto-btn" class="btn hidden">auto: off</button>
+        <button id="instant-btn" class="btn hidden">instant: off</button>
+      </div>
+
+      <div class="cooldown-track">
+        <div id="cooldown-fill" class="cooldown-fill"></div>
+      </div>
+
+      <div class="result-bar">
+        <span>matched:</span>
+        <span id="last-gain" class="gain-text">+0</span>
+      </div>
+      <div id="matches-list" class="matches-list">
+        <div class="dim">press roll or hit spacebar.</div>
+      </div>
+    </section>
+
+    <section id="stage-viewer" class="roll-box hidden">
+      <div class="viewer-columns">
+        <div class="viewer-col">
+          <div class="viewer-heading">top 5 (session)</div>
+          <div id="viewer-session-list" class="viewer-list"></div>
+        </div>
+        <div class="viewer-col">
+          <div class="viewer-heading">top 5 (overall)</div>
+          <div id="viewer-overall-list" class="viewer-list"></div>
+        </div>
+      </div>
+      <div id="viewer-detail" class="viewer-detail">
+        <div class="dim">select a roll above to inspect its attributes at the time of rolling.</div>
+      </div>
+    </section>
+
+    <section id="stage-mutator" class="roll-box hidden">
+      <div class="mutator-top">
+        <span>workbench // charges: <strong id="mutator-charges" class="pp-text">0</strong></span>
+        <div class="mutator-top-actions">
+          <button id="mutator-sort-btn" class="mini-btn">sort: recent</button>
+        </div>
+      </div>
+      <div id="mutator-picker" class="mutator-picker"></div>
+      <div id="mutator-slots" class="mutator-slots">
+        <div class="dim">pick any of your past 50 rolls above to load it into the mutator.</div>
+      </div>
+      <div class="mutator-controls">
+        <button id="mut-nudge-down" class="btn" disabled>nudge -1</button>
+        <button id="mut-nudge-up" class="btn" disabled>nudge +1</button>
+        <button id="mut-flip-case" class="btn" disabled>flip case</button>
+        <button id="mut-reroll-slot" class="btn" disabled>reroll slot</button>
+        <button id="mut-swap-btn" class="btn" disabled>swap</button>
+      </div>
+      <div class="mutator-cost-bar">
+        <span id="mutator-edit-cost" class="dim">edit cost: --</span>
+        <button id="mut-submit-btn" class="btn pp-btn" disabled>cash in (+0)</button>
+      </div>
+      <div id="mutator-preview" class="matches-list">
+        <div class="dim">live rule preview appears here.</div>
+      </div>
+    </section>
+
+    <section id="stage-synth" class="roll-box hidden">
+      <div class="synth-header-box">
+        <div class="synth-stats">
+          <div>entropy: <strong id="synth-entropy" class="synth-text">0</strong> <span id="synth-eps" class="dim">(+0/s)</span></div>
+          <div class="dim">boosting all roll points by <strong id="synth-boost" class="synth-text">×1.00</strong></div>
+        </div>
+        <div class="list-row-right">
+          <span id="synth-tick-cost" class="cost-label synth-text">100 entropy</span>
+          <button id="synth-tick-btn" class="buy-btn" disabled>tickspeed (×1.00)</button>
+        </div>
+      </div>
+      <div class="buy-max-bar"><button id="buy-max-synth-btn" class="mini-btn">buy max synths</button></div>
+      <div id="synth-list"></div>
+    </section>
+
+    <section id="stage-trials" class="roll-box hidden">
+      <div class="mutator-top">
+        <span>ascension trials // completed: <strong id="trials-count" class="ap-text">0/4</strong></span>
+        <button id="exit-trial-btn" class="mini-btn hidden">exit trial</button>
+      </div>
+      <p class="dim" style="margin-bottom: 12px;">entering a trial resets your current run's points and basic/RP upgrades, and applies a strict constraint. reach the goal to permanently claim the reward.</p>
+      <div id="trials-list" class="trials-grid"></div>
+    </section>
+
+    <section id="stage-compiler" class="roll-box hidden">
+      <div class="mutator-top">
+        <span>the compiler // compiled bytes: <strong id="compiler-bytes" class="rap-text">0</strong> CB</span>
+        <button id="compiler-reroll-btn" class="mini-btn">reroll specs</button>
+      </div>
+      <p class="dim" style="margin-bottom: 12px;">any roll matching a target spec compiles it into CB. subsequent R:AP requires CB instead of AP.</p>
+      <div id="compiler-specs-grid" class="trials-grid"></div>
+    </section>
+    
+    <section id="stage-firewall" class="roll-box hidden">
+      <div class="fw-top">
+        <span>the firewall // FP: <strong id="fw-fp-display" class="fw-text">0</strong> <span class="dim">(CB/R:AP <strong id="fw-synergy-display" class="fw-text">×1.00</strong>)</span></span>
+        <div class="fw-stage-nav">
+          <button id="fw-prev-stage" class="mini-btn">&lt;</button>
+          <span id="fw-stage-label">stage 1 / 1</span>
+          <button id="fw-next-stage" class="mini-btn">&gt;</button>
+        </div>
+      </div>
+
+      <div class="fw-arena">
+        <div class="fw-unit">
+          <div class="fw-bar-top">
+            <strong>you</strong>
+            <span id="fw-player-hp-text">100 / 100</span>
+          </div>
+          <div class="fw-track"><div id="fw-player-hp-fill" class="fw-fill player-fill"></div></div>
+          <div class="fw-unit-sub dim">heals on stage start / clear</div>
+        </div>
+
+        <div class="fw-unit">
+          <div class="fw-bar-top">
+            <strong id="fw-gauntlet-label">enemy (0/5)</strong>
+            <span id="fw-enemy-hp-text">40 / 40</span>
+          </div>
+          <div class="fw-track"><div id="fw-enemy-hp-fill" class="fw-fill enemy-fill"></div></div>
+          <div id="fw-enemy-stats" class="fw-unit-sub dim">ATK: 12 | DEF: 4 | +10 FP</div>
+        </div>
+      </div>
+
+      <div class="fw-terminal">
+        <div id="fw-strike-str" class="fw-strike-str">----------------</div>
+        <div id="fw-combat-log" class="fw-combat-log">click strike to roll a raw 16-char string and attack.</div>
+      </div>
+
+      <div class="roll-actions">
+        <button id="fw-strike-btn" class="btn fw-btn primary">strike</button>
+        <button id="fw-restart-btn" class="btn">restart stage (heal)</button>
+      </div>
+
+      <div class="fw-upg-header">
+        <span class="dim">FP upgrades</span>
+        <button id="buy-max-fw-btn" class="mini-btn">buy max</button>
+      </div>
+      <div id="fw-upgrades-list" class="fw-upgrades-grid"></div>
+    </section>
+
+
+
+    <details class="history-details">
+      <summary>recent rolls</summary>
+      <div id="history-list" class="history-list"></div>
+    </details>
+
+    <hr class="divider">
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="upgrades">upgrades</button>
+      <button class="tab-btn" data-tab="catalog">shop</button>
+      <button class="tab-btn" data-tab="rebirth">rebirth</button>
+      <button id="prestige-tab-btn" class="tab-btn hidden" data-tab="prestige">prestige</button>
+      <button id="ascension-tab-btn" class="tab-btn hidden" data-tab="ascension">ascension</button>
+      <button id="reascension-tab-btn" class="tab-btn hidden" data-tab="reascension">re:ascension</button>
+      <button class="tab-btn" data-tab="index">index [<span id="index-count">0/0</span>]</button>
+      <button class="tab-btn" data-tab="milestones">milestones [<span id="milestone-count">0/0</span>]</button>
+      <button class="tab-btn" data-tab="stats">stats</button>
+      <button class="tab-btn" data-tab="about">about</button>
+      <button class="tab-btn" data-tab="system">save</button>
+    </nav>
+
+    <section id="tab-upgrades" class="tab-content active">
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" data-subtab="roll-upg">roll upgrades</button>
+        <button id="mutator-upg-subtab-btn" class="sub-tab-btn hidden" data-subtab="mutator-upg">mutator upgrades</button>
+      </div>
+
+      <div id="subtab-roll-upg" class="sub-tab-content active">
+        <div class="overclock-box">
+          <div class="list-row-info">
+            <span class="list-row-title">overclock surge <span id="overclock-timer" class="gain-text"></span></span>
+            <span class="list-row-sub">30s of 2x roll speed and 2x points. cost resets on rebirth.</span>
+          </div>
+          <div class="list-row-right">
+            <span id="overclock-cost" class="cost-label">500,000 pts</span>
+            <button id="overclock-btn" class="buy-btn" disabled>activate</button>
+          </div>
+        </div>
+        <div class="buy-max-bar"><button id="buy-max-roll-btn" class="mini-btn">buy max</button></div>
+        <div id="upgrades-list"></div>
+      </div>
+
+      <div id="subtab-mutator-upg" class="sub-tab-content">
+        <div class="buy-max-bar"><button id="buy-max-mut-btn" class="mini-btn">buy max</button></div>
+        <div id="mutator-upgrades-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-catalog" class="tab-content"></section>
+
+    <section id="tab-rebirth" class="tab-content">
+      <div class="rebirth-box">
+        <div class="rebirth-info">
+          <div class="rebirth-title">rebirth reset</div>
+          <p class="dim">resets your points, roll/mutator upgrades, and standard shop rules in exchange for rebirth points (RP). requires at least 100,000 points.</p>
+          <div class="rebirth-preview">
+            pending gain: <strong id="pending-rp" class="rp-text">0 RP</strong>
+            <span id="next-rp-req" class="dim"></span>
+          </div>
+        </div>
+        <button id="rebirth-btn" class="btn rp-btn" disabled>rebirth</button>
+      </div>
+      <div class="buy-max-bar"><button id="buy-max-rp-btn" class="mini-btn">buy max RP upgrades</button></div>
+      <div id="rebirth-upgrades-list"></div>
+    </section>
+
+    <section id="tab-prestige" class="tab-content">
+      <div class="prestige-box">
+        <div class="rebirth-info">
+          <div class="prestige-title">prestige reset</div>
+          <p class="dim">resets everything from rebirth (including RP, rebirth upgrades, synthesizers, and RP rules) in exchange for prestige points (PP). requires at least 25 RP.</p>
+          <div class="rebirth-preview">
+            pending gain: <strong id="pending-pp" class="pp-text">0 PP</strong>
+            <span id="next-pp-req" class="dim"></span>
+          </div>
+        </div>
+        <button id="prestige-btn" class="btn pp-btn" disabled>prestige</button>
+      </div>
+      <div class="buy-max-bar"><button id="buy-max-pp-btn" class="mini-btn">buy max PP upgrades</button></div>
+      <div id="prestige-upgrades-list"></div>
+    </section>
+
+    <section id="tab-ascension" class="tab-content">
+      <div class="ascension-box">
+        <div class="rebirth-info">
+          <div class="ascension-title">ascension reset</div>
+          <p class="dim">resets points, RP, PP, synths, and all lower upgrades in exchange for ascension points (AP). requires <strong>1.00Qd points</strong>, <strong>1.00Dd entropy</strong>, and <strong>1,000 PP</strong>. keeps index, milestones, trials, and AP rules.</p>
+          <div class="rebirth-preview">
+            pending gain: <strong id="pending-ap" class="ap-text">0 AP</strong>
+            <span id="ap-req-status" class="dim"></span>
+          </div>
+        </div>
+        <button id="ascension-btn" class="btn ap-btn" disabled>ascend</button>
+      </div>
+
+      <div id="autobuyers-panel" class="autobuyers-panel hidden">
+        <div class="viewer-heading">autobuyers</div>
+        <div id="autobuyers-list"></div>
+      </div>
+
+      <div class="buy-max-bar"><button id="buy-max-ap-btn" class="mini-btn">buy max AP upgrades</button></div>
+      <div id="ascension-upgrades-list"></div>
+    </section>
+
+    <section id="tab-reascension" class="tab-content">
+      <div class="reascension-box">
+        <div class="rebirth-info">
+          <div class="reascension-title">re:ascension reset</div>
+          <p class="dim">resets AP, compiled bytes, and all lower layers for re:ascension points (R:AP). first R:AP requires <strong>10.00B AP</strong>; subsequent R:AP requires <strong>Compiled Bytes (CB)</strong>.</p>
+          <div class="rebirth-preview">
+            pending gain: <strong id="pending-rap" class="rap-text">0 R:AP</strong>
+            <span id="rap-req-status" class="dim"></span>
+          </div>
+        </div>
+        <button id="reascend-btn" class="btn rap-btn" disabled>re:ascend</button>
+      </div>
+      <div class="buy-max-bar"><button id="buy-max-rap-btn" class="mini-btn">buy max R:AP upgrades</button></div>
+      <div id="reascension-upgrades-list"></div>
+    </section>
+
+    <section id="tab-index" class="tab-content">
+      <div class="index-toolbar">
+        <input id="rule-search-input" type="text" placeholder="search rules or rarity...">
+      </div>
+      <div id="rule-index-grid" class="index-grid"></div>
+    </section>
+
+    <section id="tab-milestones" class="tab-content">
+      <div id="milestones-list"></div>
+    </section>
+
+    <section id="tab-stats" class="tab-content">
+      <div class="stats-table">
+        <div class="stat-row">
+          <span class="stat-key">top roll (overall)</span>
+          <span id="stat-best-overall" class="stat-val">--</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">top roll (session)</span>
+          <span id="stat-best-session" class="stat-val">--</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">total rolls</span>
+          <span id="stat-total-rolls" class="stat-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">total points earned</span>
+          <span id="stat-total-points" class="stat-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">total rebirths</span>
+          <span id="stat-total-rebirths" class="stat-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">total prestiges</span>
+          <span id="stat-total-prestiges" class="stat-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">total ascensions</span>
+          <span id="stat-total-ascensions" class="stat-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">mutation charges</span>
+          <span id="stat-mutation-charges" class="stat-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">character pool size</span>
+          <span id="stat-pool-size" class="stat-val">62</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">chance to roll [None]</span>
+          <span id="stat-none-chance" class="stat-val">25%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">lucky roll chance</span>
+          <span id="stat-crit-chance" class="stat-val">0% (2x)</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">base multiplier</span>
+          <span class="stat-val-group">
+            <strong id="stat-multi">1.00x</strong>
+            <button id="multi-breakdown-btn" class="mini-btn">breakdown</button>
+          </span>
+        </div>
+        <div id="multi-breakdown-box" class="breakdown-box hidden"></div>
+      </div>
+    </section>
+
+    <section id="tab-about" class="tab-content">
+      <div class="about-box">
+        <p><strong>stringle</strong> is a small rng incremental game inspired by rngdle.</p>
+        <p>every roll generates up to 16 characters from <code>a-z</code>, <code>A-Z</code>, and <code>0-9</code>. slots at the very front can roll <code>[None]</code> (shown as <code>∅</code>), which shrinks the string length down to a minimum of 4.</p>
+        <p>progression layers: <strong>rebirth</strong> (100k pts) &rarr; <strong>prestige</strong> (25 RP) &rarr; <strong>ascension</strong> (1Qd pts + 1Dd entropy + 1k PP) &rarr; <strong>re:ascension</strong> (10B AP, then Compiled Bytes from the Compiler).</p>
+      </div>
+    </section>
+
+    <section id="tab-system" class="tab-content">
+      <div class="save-box">
+        <p class="dim">auto-saves to localStorage every 15s and after each roll.</p>
+        <textarea id="save-textarea" class="save-textarea" placeholder="paste save string here..."></textarea>
+        <div class="save-actions">
+          <button id="export-btn" class="btn">export</button>
+          <button id="import-btn" class="btn">import</button>
+          <button id="reset-btn" class="btn danger">wipe save</button>
+        </div>
+        <div id="save-status" class="save-status"></div>
+      </div>
+    </section>
+  </div>
+
+    <div id="debug-panel" class="debug-panel hidden">
+    <div class="debug-header">
+      <span>debug menu [shift+d]</span>
+      <button id="debug-close-btn" class="link-btn">[x]</button>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label">points</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-pts="1000000000">+1B</button>
+        <button class="mini-btn" data-debug-pts="1000000000000000">+1Qd</button>
+        <button class="mini-btn" data-debug-pts="1e24">+1Sp</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label rp-text">rebirth points (RP)</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-rp="25">+25</button>
+        <button class="mini-btn" data-debug-rp="1000">+1k</button>
+        <button class="mini-btn" data-debug-rp="100000">+100k</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label pp-text">prestige points (PP)</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-pp="100">+100</button>
+        <button class="mini-btn" data-debug-pp="1000">+1k</button>
+        <button class="mini-btn" data-debug-pp="100000">+100k</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label ap-text">ascension points (AP)</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-ap="25">+25</button>
+        <button class="mini-btn" data-debug-ap="1000">+1k</button>
+        <button class="mini-btn" data-debug-ap="10000000000">+10B</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label rap-text">re:ascension (R:AP) &amp; CB</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-rap="1">+1 R:AP</button>
+        <button class="mini-btn" data-debug-rap="25">+25 R:AP</button>
+        <button class="mini-btn" data-debug-cb="100">+100 CB</button>
+        <button class="mini-btn" data-debug-rap="1000">+1k R:AP</button>
+        <button class="mini-btn" data-debug-cb="10000">+10k CB</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label synth-text">synth &amp; entropy</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-entropy="1e39">+1Dd ent</button>
+        <button class="mini-btn" data-debug-synths="10">+10 all synths</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label">force string roll</span>
+      <div class="debug-input-row">
+        <input id="debug-str-input" type="text" maxlength="16" placeholder="e.g. aaaa or 404a">
+        <button id="debug-force-roll-btn" class="mini-btn">test</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <div class="debug-btns">
+        <button id="debug-unlock-rules-btn" class="mini-btn">unlock all rules</button>
+        <button id="debug-zero-cd-btn" class="mini-btn">reset cd</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script type="module" src="/assets/js/stringle/ui.js"></script>
+</body>
+</html>
