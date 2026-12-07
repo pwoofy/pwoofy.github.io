@@ -407,7 +407,7 @@ function finishRoll(roll) {
     indexUI.updateInPlace(matchedIds);
     if (D(compilerGained).gt(0)) reAscensionUI.renderCompiler();
     if (!el.stageMutator.classList.contains('hidden') && !mechanicsUI.hasActiveMutatorString()) {
-      mechanicsUI.renderMutatorPicker();
+      mechanicsUI.renderMutatorPicker(true);
     }
     if (milestoneChanged) statsUI.renderMilestones();
   }

@@ -1,5 +1,6 @@
+import { D } from '../bignum.js';
 import { RARITY_RANK } from '../data.js';
-import { formatNum } from '../format.js';
+import { formatMult, formatNum } from '../format.js';
 
 export function initViewer(ctx) {
   let sessionTop = [];
@@ -12,7 +13,7 @@ export function initViewer(ctx) {
 
   function insertTopFive(list, snapshot) {
     list.push(snapshot);
-    list.sort((a, b) => b.pts - a.pts);
+    list.sort((a, b) => D(b.pts).cmp(D(a.pts)));
     if (list.length > 5) list.length = 5;
     return list.includes(snapshot);
   }
@@ -26,7 +27,7 @@ export function initViewer(ctx) {
     const timeStr = snap.time ? new Date(snap.time).toLocaleTimeString() : '--';
     const sortedMatches = (snap.matches || [])
       .slice()
-      .sort((a, b) => (RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]) || (b.earned - a.earned));
+      .sort((a, b) => (RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]) || D(b.earned).cmp(D(a.earned)));
 
     const matchRows = sortedMatches.length > 0
       ? sortedMatches.map((m) => `
@@ -47,7 +48,7 @@ export function initViewer(ctx) {
       <div class="viewer-attrs">
         <span>len: ${snap.length}</span>
         <span>[None]s: ${snap.noneCount}</span>
-        <span>multi at roll: ${snap.mult.toFixed(2)}x</span>
+        <span>multi at roll: ${formatMult(snap.mult || 1)}x</span>
         <span>time: ${timeStr}</span>
       </div>
       <div class="viewer-matches">${matchRows}</div>

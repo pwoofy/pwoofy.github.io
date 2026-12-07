@@ -30,7 +30,7 @@ export function initMechanics(ctx) {
   let mutatorSelected = -1;
   let mutatorSwapSource = -1;
   let mutatorEdits = 0;
-  let mutatorBaseCost = 10000;
+  let mutatorBaseCost = D(10000);
 
   const el = {
     mutatorCharges: document.getElementById('mutator-charges'),
@@ -61,10 +61,12 @@ export function initMechanics(ctx) {
 
   function getEditCost() {
     const state = ctx.getState();
-    return Math.max(1000, Math.floor(mutatorBaseCost * Math.pow(1.85, mutatorEdits) * getMutatorDiscountFactor(state)));
+    const raw = D(mutatorBaseCost).mul(D(1.85).pow(mutatorEdits)).mul(getMutatorDiscountFactor(state)).floor();
+    return raw.lt(1000) ? D(1000) : raw;
   }
 
-  function renderMutatorPicker() {
+  function renderMutatorPicker(fromAutoRoll = false) {
+    if (fromAutoRoll && el.mutatorPicker.matches(':hover')) return;
     const state = ctx.getState();
     el.mutatorSortBtn.textContent = `sort: ${mutatorSort}`;
     el.mutatorPicker.innerHTML = '';
@@ -80,18 +82,20 @@ export function initMechanics(ctx) {
     }
 
     const list = state.history.slice();
-    if (mutatorSort === 'highest') list.sort((a, b) => b.pts - a.pts);
+    if (mutatorSort === 'highest') list.sort((a, b) => D(b.pts).cmp(D(a.pts)));
 
     for (const entry of list) {
       const btn = document.createElement('button');
       btn.className = 'mut-pick-btn';
       btn.textContent = `${entry.str} (+${formatNum(entry.pts)})`;
-      btn.addEventListener('click', () => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
         mutatorChars = entry.str.split('');
         mutatorSelected = 0;
         mutatorSwapSource = -1;
         mutatorEdits = 0;
-        mutatorBaseCost = Math.max(10000, Math.floor(entry.pts * 0.25));
+        const quarter = D(entry.pts).mul(0.25).floor();
+        mutatorBaseCost = quarter.lt(10000) ? D(10000) : quarter;
         renderMutator();
       });
       el.mutatorPicker.appendChild(btn);
@@ -133,8 +137,8 @@ export function initMechanics(ctx) {
             return;
           }
           const cost = getEditCost();
-          if (state.points < cost) return;
-          state.points -= cost;
+          if (D(state.points).lt(cost)) return;
+          state.points = D(state.points).sub(cost);
           const tmp = mutatorChars[mutatorSwapSource];
           mutatorChars[mutatorSwapSource] = mutatorChars[idx];
           mutatorChars[idx] = tmp;
