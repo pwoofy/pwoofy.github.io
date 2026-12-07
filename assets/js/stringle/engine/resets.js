@@ -56,10 +56,18 @@ export function getPendingAP(state) {
   if (pts.lt(ASCENSION_POINTS_REQ) || ent.lt(ASCENSION_ENTROPY_REQ) || pp.lt(ASCENSION_PP_REQ)) {
     return D(0);
   }
-  const pFactor = pts.div(ASCENSION_POINTS_REQ).pow(0.2);
-  const eFactor = ent.div(ASCENSION_ENTROPY_REQ).pow(0.12);
-  const ppFactor = pp.div(ASCENSION_PP_REQ).pow(0.35);
-  const res = pFactor.mul(eFactor).mul(ppFactor).mul(getAPMultiplier(state)).floor();
+  // Balanced 3-way split: cap any runaway resource relative to the weakest of the 3
+  const pLog = Math.max(0, pts.div(ASCENSION_POINTS_REQ).log10());
+  const eLog = Math.max(0, ent.div(ASCENSION_ENTROPY_REQ).log10());
+  const ppLog = Math.max(0, pp.div(ASCENSION_PP_REQ).log10());
+  const minLog = Math.min(pLog, eLog, ppLog);
+  const cap = minLog * 1.5 + 3;
+  const pCapped = Math.min(pLog, cap);
+  const eCapped = Math.min(eLog, cap);
+  const ppCapped = Math.min(ppLog, cap);
+  const combinedExp = pCapped * 0.25 + eCapped * 0.2 + ppCapped * 0.55;
+  const base = D(10).pow(combinedExp);
+  const res = base.mul(getAPMultiplier(state)).floor();
   return res.lt(1) ? D(1) : res;
 }
 

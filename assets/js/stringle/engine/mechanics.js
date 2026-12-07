@@ -19,7 +19,7 @@ export function getSynthTickMult(state) {
 }
 
 export function getSynthTierMult(state, tierIdx) {
-  return D(2.5).pow(state.synthBought[tierIdx] || 0).mul(getSynthTickMult(state));
+  return D(1.8).pow(state.synthBought[tierIdx] || 0).mul(getSynthTickMult(state));
 }
 
 export function getEntropyPerSec(state) {
@@ -39,10 +39,10 @@ export function getEntropyBoost(state) {
 export function tickSynths(state, dtSec) {
   if ((state.prestigeUpgrades.synthesizers || 0) <= 0 || state.activeTrial === 't_no_synths' || dtSec <= 0) return;
   const tickMult = getSynthTickMult(state);
-  const eGain = D(state.synths[0] || 0).mul(D(2.5).pow(state.synthBought[0] || 0)).mul(tickMult).mul(dtSec);
+  const eGain = D(state.synths[0] || 0).mul(D(1.8).pow(state.synthBought[0] || 0)).mul(tickMult).mul(dtSec);
   state.entropy = D(state.entropy || 0).add(eGain);
   for (let i = 1; i < SYNTH_TIERS.length; i++) {
-    const prod = D(state.synths[i] || 0).mul(D(2.5).pow(state.synthBought[i] || 0)).mul(tickMult).mul(0.5 * dtSec);
+    const prod = D(state.synths[i] || 0).mul(D(1.8).pow(state.synthBought[i] || 0)).mul(tickMult).mul(0.5 * dtSec);
     state.synths[i - 1] = D(state.synths[i - 1] || 0).add(prod);
   }
 }
