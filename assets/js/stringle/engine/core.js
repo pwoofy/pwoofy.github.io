@@ -409,7 +409,9 @@ function buyMaxGeneric(list, getCurrency, setCurrency, levelMap, costFn, onBuy) 
 }
 
 export function buyMaxRollUpgrades(state) {
-  return buyMaxGeneric(UPGRADES, () => state.points, (v) => { state.points = v; }, state.upgrades, getUpgradeCost, (id) => {
+  const hasInstant = (state.rebirthUpgrades?.instantReveal || 0) > 0;
+  const list = hasInstant ? UPGRADES.filter((u) => u.id !== 'revealSpeed') : UPGRADES;
+  return buyMaxGeneric(list, () => state.points, (v) => { state.points = v; }, state.upgrades, getUpgradeCost, (id) => {
     if (id === 'autoRoll') state.autoEnabled = true;
   });
 }
@@ -496,7 +498,9 @@ export function runAutobuyers(state) {
   if (ruleOn('autoApRules') && (state.ascensionUpgrades.ascendedRules || 0) > 0) buyRulesByTier((r) => r.requiresAscension);
 
   if (has('autoRollUpg')) {
+    const hasInstant = (state.rebirthUpgrades?.instantReveal || 0) > 0;
     for (const upg of UPGRADES) {
+      if (hasInstant && upg.id === 'revealSpeed') continue;
       if (!itemOn('autoRollUpg', `roll:${upg.id}`)) continue;
       const lvl = state.upgrades[upg.id] || 0;
       if (lvl >= upg.maxLevel) continue;

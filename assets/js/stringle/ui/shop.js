@@ -37,11 +37,13 @@ export function initShop(ctx) {
       toggleAllRollAutoBtn.textContent = anyRollOn ? 'auto: all off' : 'auto: all on';
     }
     upgradesList.innerHTML = '';
+    const hasInstant = (state.rebirthUpgrades?.instantReveal || 0) > 0;
     for (const upg of UPGRADES) {
       const level = state.upgrades[upg.id] || 0;
       const isMax = level >= upg.maxLevel;
+      const isObsolete = hasInstant && upg.id === 'revealSpeed';
       const cost = getUpgradeCost(upg.id, level);
-      const canAfford = !isMax && D(state.points).gte(cost);
+      const canAfford = !isMax && !isObsolete && D(state.points).gte(cost);
       const autoKey = `roll:${upg.id}`;
       const autoOn = isItemAutoOn(state, autoKey);
 
@@ -53,9 +55,9 @@ export function initShop(ctx) {
           <span class="list-row-sub">${upg.desc}</span>
         </div>
         <div class="list-row-right">
-          <span class="cost-label">${isMax ? 'maxed' : `${formatNum(cost)} pts`}</span>
-          ${hasRollAuto ? `<button class="auto-mini-btn ${autoOn ? 'auto-on' : ''}">auto: ${autoOn ? 'on' : 'off'}</button>` : ''}
-          <button class="buy-btn" data-upg-id="${upg.id}" ${canAfford ? '' : 'disabled'}>${isMax ? 'max' : 'buy'}</button>
+          <span class="cost-label">${isObsolete ? 'instant roll active' : isMax ? 'maxed' : `${formatNum(cost)} pts`}</span>
+          ${hasRollAuto && !isObsolete ? `<button class="auto-mini-btn ${autoOn ? 'auto-on' : ''}">auto: ${autoOn ? 'on' : 'off'}</button>` : ''}
+          <button class="buy-btn" data-upg-id="${upg.id}" ${canAfford ? '' : 'disabled'}>${isObsolete ? 'n/a' : isMax ? 'max' : 'buy'}</button>
         </div>
       `;
 
@@ -69,7 +71,7 @@ export function initShop(ctx) {
       }
 
       row.querySelector('.buy-btn').addEventListener('click', () => {
-        if (D(state.points).lt(cost) || isMax) return;
+        if (D(state.points).lt(cost) || isMax || isObsolete) return;
         state.points = D(state.points).sub(cost);
         state.upgrades[upg.id] = level + 1;
         if (upg.id === 'autoRoll') state.autoEnabled = true;
@@ -278,11 +280,12 @@ export function initShop(ctx) {
     overclockBtn.disabled = ocActive || D(state.points).lt(ocCost);
     overclockBtn.textContent = ocActive ? 'active' : 'activate';
 
+    const hasInstant = (state.rebirthUpgrades?.instantReveal || 0) > 0;
     upgradesList.querySelectorAll('[data-upg-id]').forEach((btn) => {
       const id = btn.dataset.upgId;
       const upg = UPGRADES.find((u) => u.id === id);
       const level = state.upgrades[id] || 0;
-      btn.disabled = level >= upg.maxLevel || D(state.points).lt(getUpgradeCost(id, level));
+      btn.disabled = (hasInstant && id === 'revealSpeed') || level >= upg.maxLevel || D(state.points).lt(getUpgradeCost(id, level));
     });
 
     mutatorUpgradesList.querySelectorAll('[data-mut-upg-id]').forEach((btn) => {

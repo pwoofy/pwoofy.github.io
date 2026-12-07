@@ -7,6 +7,7 @@ export function createDefaultState() {
   return {
     version: 12,
     points: D(0),
+    pointsThisRebirth: D(0),
     totalPointsEarned: D(0),
     totalRolls: 0,
     bestRoll: D(0),
@@ -262,6 +263,7 @@ function mergeParsed(parsed) {
     ...def,
     ...parsed,
     points: safeDec(parsed.points, 0),
+    pointsThisRebirth: safeDec(parsed.pointsThisRebirth, safeDec(parsed.points, 0)),
     totalPointsEarned: safeDec(parsed.totalPointsEarned, safeDec(parsed.points, 0)),
     bestRoll: safeDec(parsed.bestRoll, 0),
     bestRollStr: typeof parsed.bestRollStr === 'string' ? parsed.bestRollStr : '',
@@ -283,6 +285,7 @@ function mergeParsed(parsed) {
       ? {
           ...parsed.trialBackup,
           points: safeDec(parsed.trialBackup.points, 0),
+          pointsThisRebirth: safeDec(parsed.trialBackup.pointsThisRebirth, safeDec(parsed.trialBackup.points, 0)),
           rebirthPoints: safeDec(parsed.trialBackup.rebirthPoints, 0)
         }
       : null,

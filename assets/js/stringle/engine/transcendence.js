@@ -58,6 +58,7 @@ export function performTranscendence(state) {
 
   // Reset all lower currencies
   state.points = D(0);
+  state.pointsThisRebirth = D(0);
   state.rebirthPoints = D(0);
   state.prestigePoints = D(0);
   state.ascensionPoints = D(0);

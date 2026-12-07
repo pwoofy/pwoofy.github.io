@@ -385,6 +385,7 @@ export function initMechanics(ctx) {
     const topRarity = res.matches[0].rarity;
     const chargeGain = Math.round((MUTATOR_CHARGES_BY_RARITY[topRarity] || 0) * getMutatorChargeMult(state));
     state.points = D(state.points).add(res.totalEarned);
+    state.pointsThisRebirth = D(state.pointsThisRebirth || 0).add(res.totalEarned);
     state.totalPointsEarned = D(state.totalPointsEarned).add(res.totalEarned);
     state.mutationCharges = (state.mutationCharges || 0) + chargeGain;
 

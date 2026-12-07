@@ -357,6 +357,7 @@ function executeRoll() {
 function finishRoll(roll) {
   const { matches, totalEarned, isCrit, critMult, finalMult } = evaluateRoll(roll, state);
   state.points = D(state.points).add(totalEarned);
+  state.pointsThisRebirth = D(state.pointsThisRebirth || 0).add(totalEarned);
   state.totalPointsEarned = D(state.totalPointsEarned).add(totalEarned);
   state.totalRolls += 1;
 

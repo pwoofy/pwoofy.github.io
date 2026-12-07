@@ -24,7 +24,7 @@ import { rerollCompilerSpecs, tickSynths } from './mechanics.js';
 import { getFluxCbMult } from './research.js';
 
 export function getPendingRP(state) {
-  const pts = D(state.points);
+  const pts = D(state.pointsThisRebirth || 0);
   if (pts.lt(REBIRTH_THRESHOLD)) return D(0);
   return pts.div(REBIRTH_THRESHOLD).sqrt().mul(getRPMultiplier(state)).floor();
 }
@@ -84,6 +84,7 @@ export function startTrial(state, trialId) {
   if (!state.trialBackup) {
     state.trialBackup = {
       points: D(state.points),
+      pointsThisRebirth: D(state.pointsThisRebirth || 0),
       rebirthPoints: D(state.rebirthPoints),
       overclockCount: state.overclockCount,
       overclockUntil: state.overclockUntil,
@@ -97,6 +98,7 @@ export function startTrial(state, trialId) {
 
   state.activeTrial = trialId;
   state.points = D(0);
+  state.pointsThisRebirth = D(0);
   state.rebirthPoints = D(0);
   state.overclockCount = 0;
   state.overclockUntil = 0;
@@ -125,6 +127,7 @@ export function exitTrial(state, completed = false) {
   if (state.trialBackup) {
     const b = state.trialBackup;
     state.points = D(b.points);
+    state.pointsThisRebirth = D(b.pointsThisRebirth || b.points);
     state.rebirthPoints = D(b.rebirthPoints);
     state.overclockCount = b.overclockCount;
     state.overclockUntil = b.overclockUntil;
@@ -163,6 +166,7 @@ export function performRebirth(state) {
   const hadAuto = (state.upgrades.autoRoll || 0) > 0;
 
   state.points = D((state.rebirthUpgrades.headStart || 0) * 250);
+  state.pointsThisRebirth = D(0);
   state.upgrades = {
     pointMulti: 0, cooldown: 0, revealSpeed: 0, voidBias: 0,
     indexBonus: 0, comboBonus: 0, luckyCrit: 0, autoRoll: keepAuto && hadAuto ? 1 : 0,
@@ -200,6 +204,7 @@ export function performPrestige(state) {
   const keepRpRules = (state.prestigeUpgrades.keepRpRules || 0) > 0;
 
   state.points = D(0);
+  state.pointsThisRebirth = D(0);
   state.rebirthPoints = D(0);
   state.upgrades = {
     pointMulti: 0, cooldown: 0, revealSpeed: 0, voidBias: 0,
@@ -242,6 +247,7 @@ export function performAscension(state) {
   state.overclockCount = 0;
   state.overclockUntil = 0;
   state.points = D(0);
+  state.pointsThisRebirth = D(0);
   state.rebirthPoints = D(0);
   state.prestigePoints = D(0);
   state.entropy = D(0);
@@ -292,6 +298,7 @@ export function performReAscension(state) {
   state.activeTrial = null;
   state.trialBackup = null;
   state.points = D(0);
+  state.pointsThisRebirth = D(0);
   state.rebirthPoints = D(0);
   state.prestigePoints = D(0);
   state.ascensionPoints = D(0);
@@ -379,6 +386,7 @@ export function processOfflineProgress(state) {
     const avgPerRoll = estA.gte(estB) ? estA : estB;
     const ptsGain = avgPerRoll.mul(estRolls * 0.5).floor();
     state.points = D(state.points).add(ptsGain);
+    state.pointsThisRebirth = D(state.pointsThisRebirth || 0).add(ptsGain);
     state.totalPointsEarned = D(state.totalPointsEarned).add(ptsGain);
   }
 

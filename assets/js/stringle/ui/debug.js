@@ -32,6 +32,7 @@ export function initDebug(ctx) {
       const state = ctx.getState();
       const amt = D(btn.dataset.debugPts);
       state.points = D(state.points).add(amt);
+      state.pointsThisRebirth = D(state.pointsThisRebirth || 0).add(amt);
       state.totalPointsEarned = D(state.totalPointsEarned).add(amt);
       checkMilestones(state);
       saveState(state);
