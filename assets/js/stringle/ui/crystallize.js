@@ -52,13 +52,20 @@ export function initCrystallize(ctx) {
     seedBar.innerHTML = '';
     for (const spec of CRYSTAL_SPECIES) {
       const isUnlocked = unlocked.includes(spec.id);
+      const isSel = selectedSeed === spec.id;
       const btn = document.createElement('button');
-      btn.className = `mut-pick-btn${selectedSeed === spec.id ? ' active-toggle' : ''}`;
+      btn.className = `mut-pick-btn${isSel ? ' active-toggle' : ''}`;
       btn.disabled = !isUnlocked;
       btn.style.color = isUnlocked ? spec.color : '#665b5b';
-      btn.textContent = isUnlocked ? `${spec.name} (${spec.growSec}s)` : `??? (${spec.parents ? spec.parents.join(' + ') : ''})`;
+      if (isSel && isUnlocked) {
+        btn.style.borderColor = spec.color;
+        btn.style.background = '#2b2525';
+      }
+      btn.textContent = isUnlocked ? `${isSel ? '▸ ' : ''}${spec.name} (${spec.growSec}s)` : `??? (${spec.parents ? spec.parents.join(' + ') : ''})`;
       btn.title = spec.desc;
-      btn.addEventListener('click', () => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (!isUnlocked) return;
         selectedSeed = spec.id;
         renderGarden();
       });
@@ -80,12 +87,45 @@ export function initCrystallize(ctx) {
       ? state.gardenPlots
       : Array(25).fill(null);
 
+    function getMergeCandidate(idx) {
+      const r = Math.floor(idx / 5);
+      const c = idx % 5;
+      const matureNeighbors = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5) continue;
+          const p = plots[nr * 5 + nc];
+          if (!p) continue;
+          const sp = CRYSTAL_SPECIES.find((s) => s.id === p.id);
+          if (sp && p.age >= sp.growSec) matureNeighbors.push(p.id);
+        }
+      }
+      if (matureNeighbors.length < 2) return null;
+      for (const spec of CRYSTAL_SPECIES) {
+        if (!spec.parents) continue;
+        if (matureNeighbors.includes(spec.parents[0]) && matureNeighbors.includes(spec.parents[1])) {
+          return spec;
+        }
+      }
+      return null;
+    }
+
     for (let i = 0; i < 25; i++) {
       const plot = plots[i];
       const cell = document.createElement('button');
       cell.className = 'qry-block';
       if (!plot) {
-        cell.innerHTML = '<span class="dim">+</span>';
+        const mergeSpec = getMergeCandidate(i);
+        if (mergeSpec) {
+          cell.style.borderColor = mergeSpec.color;
+          cell.style.borderStyle = 'dashed';
+          cell.style.color = mergeSpec.color;
+          cell.innerHTML = `<span class="qry-glyph">✦</span><span class="qry-hp" style="color:${mergeSpec.color};">${mergeSpec.name}</span>`;
+        } else {
+          cell.innerHTML = '<span class="dim">+</span>';
+        }
         cell.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           if (plantCrystal(state, i, selectedSeed)) {

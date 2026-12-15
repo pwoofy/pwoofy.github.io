@@ -131,28 +131,83 @@ const GUIDE_SECTIONS = [
   {
     id: 'crystallize',
     title: 'crystallize & garden',
+    era: 0,
     isUnlocked: (s) => (s.totalCrystallizations || 0) > 0 || D(s.crystalPoints || 0).gt(0),
     body: `
       <h3>Crystallize (CS), Garden &amp; Facet Forge</h3>
       <p>Unlocks at 100 Prismite (Depth 50+). Crystallizing gives Crystallized Seeds (CS) and opens a 5×5 Crystal Garden where mature adjacent crystals cross-breed into rarer species. Discovering all 6 unlocks the Facet Forge and Firewall World 2: The Grasslands.</p>
     `
+  },
+  {
+    id: 'reinc_1_ante',
+    title: 'ante & soul',
+    era: 1,
+    isUnlocked: (s) => (s.reincarnations || 0) >= 1,
+    body: `
+      <h3>Ante &amp; Soul</h3>
+      <p>Reincarnating wipes all prior reset layers and turns the roll into a round-based score chase. Beat the Ante target within 5 rolls to earn Soul Points (plus bonus Soul for leftover rolls) and climb through 3 rounds per Ante.</p>
+    `
+  },
+  {
+    id: 'reinc_1_jokers',
+    title: 'jokers & enchants',
+    era: 1,
+    isUnlocked: (s) => (s.reincarnations || 0) >= 1,
+    body: `
+      <h3>Jokers &amp; Slot Enchants</h3>
+      <p>Spend Soul Points on up to 5 Jokers that trigger multipliers based on what you roll. You can also enchant any of the 16 roll slots: Gold gives +50% score when not [None], Steel gives +25% passive mult every roll even if [None], Glass gives ×2 score when active with a 15% shatter chance per roll, and Chrome gives +100% score when that slot rolls a digit (0-9).</p>
+    `
+  },
+  {
+    id: 'reinc_2',
+    title: 'coming soon',
+    era: 2,
+    isUnlocked: (s) => (s.reincarnations || 0) >= 2,
+    body: `
+      <h3>Reincarnation 2</h3>
+      <p>Beyond Reincarnation 1 lies the next stage of stringle. Stay tuned for new mechanics.</p>
+    `
   }
 ];
 
 export function initGuide(ctx) {
+  let selectedEra = 0;
   let selectedId = 'basics';
+  const eraTabsEl = document.getElementById('guide-era-tabs');
   const sidebarEl = document.getElementById('guide-sidebar');
   const contentEl = document.getElementById('guide-content');
 
   function render() {
     const state = ctx.getState();
     const unlocked = GUIDE_SECTIONS.filter((sec) => sec.isUnlocked(state));
-    if (!unlocked.some((sec) => sec.id === selectedId)) {
-      selectedId = unlocked[0].id;
+    const eras = [...new Set(unlocked.map((s) => s.era || 0))].sort((a, b) => a - b);
+
+    if (!eras.includes(selectedEra)) selectedEra = eras[eras.length - 1] || 0;
+
+    if (eraTabsEl) {
+      eraTabsEl.classList.toggle('hidden', eras.length <= 1);
+      eraTabsEl.innerHTML = '';
+      for (const era of eras) {
+        const btn = document.createElement('button');
+        btn.className = `fw-subtab-btn${era === selectedEra ? ' active' : ''}`;
+        btn.textContent = `reincarnation ${era}`;
+        btn.addEventListener('click', () => {
+          selectedEra = era;
+          const firstInEra = unlocked.find((s) => (s.era || 0) === era);
+          if (firstInEra) selectedId = firstInEra.id;
+          render();
+        });
+        eraTabsEl.appendChild(btn);
+      }
+    }
+
+    const eraSections = unlocked.filter((sec) => (sec.era || 0) === selectedEra);
+    if (!eraSections.some((sec) => sec.id === selectedId)) {
+      selectedId = eraSections[0].id;
     }
 
     sidebarEl.innerHTML = '';
-    for (const sec of unlocked) {
+    for (const sec of eraSections) {
       const btn = document.createElement('button');
       btn.className = `guide-side-btn${sec.id === selectedId ? ' active' : ''}`;
       btn.textContent = sec.title;
@@ -163,7 +218,7 @@ export function initGuide(ctx) {
       sidebarEl.appendChild(btn);
     }
 
-    const current = unlocked.find((sec) => sec.id === selectedId) || unlocked[0];
+    const current = eraSections.find((sec) => sec.id === selectedId) || eraSections[0];
     contentEl.innerHTML = current.body;
   }
 

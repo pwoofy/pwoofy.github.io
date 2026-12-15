@@ -9,3 +9,4 @@ export * from './engine/singularity.js';
 export * from './engine/numerator.js';
 export * from './engine/fusion.js';
 export * from './engine/crystallize.js';
+export * from './engine/reincarnate.js';

@@ -11,7 +11,7 @@ permalink: /stringle/
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/stringle.css?v=1.35">
+  <link rel="stylesheet" href="/assets/css/stringle.css?v=1.44">
 </head>
 <body>
   <div class="page">
@@ -26,7 +26,7 @@ permalink: /stringle/
     <header class="hero">
       <h1 class="game-title">stringle</h1>
       <div class="points-line">
-        <span>points: <strong id="points-display">0</strong></span>
+        <span id="points-header-wrap">points: <strong id="points-display">0</strong></span>
         <span id="rp-header-wrap" class="hidden">
           <span class="sep">|</span>
           <span>RP: <strong id="rp-display" class="rp-text">0</strong></span>
@@ -59,6 +59,9 @@ permalink: /stringle/
           <span class="sep">|</span>
           <span class="cp-text">CS: <strong id="cp-display" class="cp-text">0</strong></span>
         </span>
+        <span id="reinc-header-wrap" class="hidden">
+          <span class="reinc-text"><strong id="reinc-display" class="reinc-text">R1</strong> | Soul: <strong id="soul-display" class="reinc-text">0</strong> | Phantasm: <strong id="phantasm-display" class="reinc-text">0</strong></span>
+        </span>
       </div>
       <div id="active-trial-banner" class="trial-banner hidden"></div>
     </header>
@@ -87,6 +90,23 @@ permalink: /stringle/
     </div>
 
     <section id="stage-roll" class="roll-box">
+      <div id="ante-banner" class="ante-banner hidden">
+        <div id="ante-info-line" class="ante-info-line"></div>
+        <div class="fw-track" style="margin:6px 0;"><div id="ante-score-fill" class="fw-fill" style="background:#ff4d6d;width:0%;"></div></div>
+        <div id="ante-triggers-line" class="dim" style="font-size:0.78rem;"></div>
+        <div id="reinc-shop-phase-box" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px solid #4a2a32;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="reinc-text" style="font-size:0.8rem;">BLIND CLEARED — Joker Shop is open in the <strong>jokers</strong> tab!</span>
+          <button id="reinc-next-round-btn" class="btn reinc-btn primary">next blind</button>
+        </div>
+        <div id="reinc-boss-pick-box" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px solid #ff4d6d;">
+          <div class="reinc-text" style="font-size:0.82rem;margin-bottom:6px;font-weight:bold;">PICK A BOSS BLIND:</div>
+          <div id="reinc-boss-choices" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+        <div id="run-over-box" class="hidden" style="margin-top:10px;padding-top:8px;border-top:1px solid #ff4d6d;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div id="run-over-stats" style="font-size:0.8rem;"></div>
+          <button id="new-run-btn" class="btn reinc-btn primary">start new run (ante 0)</button>
+        </div>
+      </div>
       <div class="roll-meta">
         <span id="pool-meta">a-z, A-Z, 0-9 (62 chars, max 16)</span>
         <div class="roll-meta-right">
@@ -448,6 +468,8 @@ permalink: /stringle/
       <button id="singularity-tab-btn" class="tab-btn hidden" data-tab="singularity">singularity</button>
       <button id="ignition-tab-btn" class="tab-btn hidden" data-tab="ignition">ignition</button>
       <button id="crystallize-tab-btn" class="tab-btn hidden" data-tab="crystallize">crystallize</button>
+      <button id="jokers-tab-btn" class="tab-btn hidden" data-tab="jokers">jokers</button>
+      <button id="enchants-tab-btn" class="tab-btn hidden" data-tab="enchants">enchants</button>
       <button class="tab-btn" data-tab="index">index [<span id="index-count">0/0</span>]</button>
       <button class="tab-btn" data-tab="milestones">milestones [<span id="milestone-count">0/0</span>]</button>
       <button class="tab-btn" data-tab="stats">stats</button>
@@ -632,6 +654,35 @@ permalink: /stringle/
       </div>
       <div class="buy-max-bar"><button id="buy-max-cp-btn" class="mini-btn">buy max CS upgrades</button></div>
       <div id="crystallize-upgrades-list"></div>
+      <div id="reincarnate-box" class="reincarnate-box hidden" style="margin-top:16px;">
+        <div class="rebirth-info">
+          <div class="reinc-text" style="font-weight:bold;">REINCARNATE (REINCARNATION 1)</div>
+          <p class="dim">removes ALL prior reset layers, unlocking new gameplay mechanics. requires <strong>1,000 CS</strong>.</p>
+        </div>
+        <button id="reincarnate-btn" class="btn reinc-btn" disabled>reincarnate</button>
+      </div>
+    </section>
+
+    <section id="tab-jokers" class="tab-content">
+      <div class="mutator-top">
+        <span>equipped jokers: <strong id="jokers-count" class="reinc-text">0/5</strong></span>
+      </div>
+      <div id="owned-jokers-list" class="joker-grid" style="margin-bottom:14px;"></div>
+      <div id="joker-shop-wrap" class="hidden">
+        <div class="mutator-top">
+          <span>joker shop (open between blinds)</span>
+          <button id="reroll-jokers-btn" class="mini-btn">reroll shop (3 Soul)</button>
+        </div>
+        <div id="jokers-list" class="joker-grid" style="margin-bottom:14px;"></div>
+      </div>
+      <div class="fw-upg-header"><span class="dim">phantasm meta-upgrades (kept across runs)</span></div>
+      <div id="phantasm-upgrades-list" class="fw-upgrades-grid"></div>
+    </section>
+
+    <section id="tab-enchants" class="tab-content">
+      <p class="dim" style="margin-bottom:8px;">pick an enchantment below, then tap any of the 16 roll slots to enchant it.</p>
+      <div id="enchant-picker" class="mutator-picker" style="margin-bottom:10px;"></div>
+      <div id="enchant-slots-grid" class="qry-grid" style="grid-template-columns:repeat(4, 1fr);"></div>
     </section>
 
     <section id="tab-index" class="tab-content">
@@ -711,6 +762,7 @@ permalink: /stringle/
     </section>
 
     <section id="tab-guide" class="tab-content">
+      <div id="guide-era-tabs" class="sub-tabs hidden" style="margin-bottom:10px;"></div>
       <div class="guide-layout">
         <div id="guide-sidebar" class="guide-sidebar"></div>
         <div id="guide-content" class="guide-content about-box"></div>
@@ -730,7 +782,7 @@ permalink: /stringle/
       </div>
     </section>
 
-    <footer class="game-footer dim">stringle v1.36</footer>
+    <footer class="game-footer dim">stringle v1.48</footer>
   </div>
 
     <div id="debug-panel" class="debug-panel hidden">
@@ -828,6 +880,7 @@ permalink: /stringle/
         <button class="mini-btn" data-debug-ores="1000">+1k all ores</button>
         <button class="mini-btn" data-debug-cp="10">+10 CS</button>
         <button class="mini-btn" data-debug-cp="1000">+1k CS</button>
+        <button id="debug-reincarnate-btn" class="mini-btn">reincarnate (R1)</button>
       </div>
     </div>
     <div class="debug-group">

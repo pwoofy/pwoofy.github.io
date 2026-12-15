@@ -853,7 +853,7 @@ export const RULES = [
     name: 'no vowels',
     desc: 'zero vowels (a, e, i, o, u, any case) in the string.',
     points: 95,
-    rarity: 'epic',
+    rarity: 'rare',
     cost: 140,
     check: (s) => !/[aeiouAEIOU]/.test(s)
   },
@@ -862,7 +862,7 @@ export const RULES = [
     name: '404 not found',
     desc: 'contains "404" somewhere in the string.',
     points: 350,
-    rarity: 'epic',
+    rarity: 'legendary',
     cost: 180,
     check: (s) => s.includes('404')
   },
@@ -891,7 +891,7 @@ export const RULES = [
     name: '8 chars or less',
     desc: 'string length is 8 or shorter.',
     points: 180,
-    rarity: 'epic',
+    rarity: 'rare',
     cost: 220,
     requires: 'short_12',
     check: (s) => s.length <= 8
@@ -920,7 +920,7 @@ export const RULES = [
     name: '4 chars only',
     desc: 'string length is exactly 4 (12 leading [None]s).',
     points: 1500,
-    rarity: 'legendary',
+    rarity: 'rare',
     cost: 900,
     requires: 'short_8',
     check: (s) => s.length === 4
@@ -960,7 +960,7 @@ export const RULES = [
     name: '50/50 split',
     desc: 'exact same number of digits and letters.',
     points: 420,
-    rarity: 'rare',
+    rarity: 'legendary',
     cost: 0,
     rpCost: 1,
     requiresRebirth: true,
@@ -995,7 +995,7 @@ export const RULES = [
     name: 'numeric prefix',
     desc: 'starts with at least three digits in a row.',
     points: 1400,
-    rarity: 'epic',
+    rarity: 'legendary',
     cost: 5000,
     rpCost: 2,
     requiresRebirth: true,
@@ -1072,7 +1072,7 @@ export const RULES = [
     name: 'consonant wall',
     desc: 'all letters and zero vowels.',
     points: 5500,
-    rarity: 'legendary',
+    rarity: 'rare',
     cost: 0,
     rpCost: 5,
     ppCost: 2,
@@ -1129,7 +1129,7 @@ export const RULES = [
     name: 'full spectrum',
     desc: '16 chars long with at least 4 digits, 4 uppers, and 4 lowers.',
     points: 4000,
-    rarity: 'epic',
+    rarity: 'legendary',
     cost: 1e12,
     rpCost: 100,
     ppCost: 10,
@@ -1237,7 +1237,7 @@ export const RULES = [
     name: 'hexadecimal flood',
     desc: 'at least 10 characters are valid hex digits (0-9, a-f, A-F).',
     points: 2500000,
-    rarity: 'legendary',
+    rarity: 'epic',
     rapCost: 5,
     requiresReAscension: true,
     check: (s) => (s.match(/[0-9a-fA-F]/g) || []).length >= 10
@@ -1247,7 +1247,7 @@ export const RULES = [
     name: 'consonant fortress',
     desc: '12+ chars long with zero vowels (a, e, i, o, u).',
     points: 8000000,
-    rarity: 'legendary',
+    rarity: 'rare',
     rapCost: 25,
     requiresReAscension: true,
     check: (s) => s.length >= 12 && !/[aeiouAEIOU]/.test(s)
@@ -1257,7 +1257,7 @@ export const RULES = [
     name: 'byte triad',
     desc: 'contains at least 3 separate adjacent double characters (e.g. aa..bb..cc).',
     points: 35000000,
-    rarity: 'mythic',
+    rarity: 'legendary',
     rapCost: 150,
     requiresReAscension: true,
     check: (s) => (s.match(/(.)\1/g) || []).length >= 3
@@ -1278,7 +1278,7 @@ export const RULES = [
     name: 'alternating wave',
     desc: 'contains 6+ letters in a row alternating uppercase and lowercase.',
     points: 500000000,
-    rarity: 'epic',
+    rarity: 'rare',
     tpCost: 2,
     requiresTranscendence: true,
     check: (s) => /([A-Z][a-z]){3,}|([a-z][A-Z]){3,}/.test(s)
@@ -1298,7 +1298,7 @@ export const RULES = [
     name: 'chromatic diversity',
     desc: '16 chars long with all 16 characters completely unique.',
     points: 12000000000,
-    rarity: 'epic',
+    rarity: 'rare',
     tpCost: 50,
     requiresTranscendence: true,
     check: (s) => s.length === 16 && new Set(s).size === 16
@@ -1329,7 +1329,7 @@ export const RULES = [
     name: 'gravity well',
     desc: 'at least 10 uppercase letters in the string.',
     points: 3e12,
-    rarity: 'epic',
+    rarity: 'rare',
     spCost: 10,
     requiresSingularity: true,
     check: (s) => (s.match(/[A-Z]/g) || []).length >= 10
@@ -1366,7 +1366,7 @@ export const RULES = [
     name: 'ore vein',
     desc: 'at least 8 digits anywhere in the string.',
     points: 5e15,
-    rarity: 'epic',
+    rarity: 'legendary',
     scCost: 2,
     requiresIgnition: true,
     check: (s) => (s.match(/\d/g) || []).length >= 8
@@ -1422,7 +1422,7 @@ export const RULES = [
     name: 'prism cluster',
     desc: 'contains 4 digits right next to each other.',
     points: 3e20,
-    rarity: 'legendary',
+    rarity: 'epic',
     csCost: 10,
     requiresCrystallize: true,
     check: (s) => /\d{4}/.test(s)
@@ -1448,7 +1448,7 @@ export const RULES = [
     name: 'prismatic zenith',
     desc: 'contains 5+ consecutive digits AND 5+ consecutive letters.',
     points: 2e22,
-    rarity: 'unknown',
+    rarity: 'legendary',
     csCost: 250,
     requiresCrystallize: true,
     check: (s) => /\d{5,}/.test(s) && /[a-zA-Z]{5,}/.test(s)
@@ -1983,3 +1983,30 @@ export const CRYSTAL_SPECIES = [
   { id: 'sapphire', name: 'sapphire', color: '#38bdf8', growSec: 45, starter: false, parents: ['quartz', 'emerald'], desc: '+150% Dilated Time & Numerator EP per mature plot.' },
   { id: 'prism', name: 'prism', color: '#00ffd5', growSec: 60, starter: false, parents: ['ruby', 'sapphire'], desc: '+80% Prismite & CS gain per mature plot.' }
 ];
+
+export const REINCARNATE_CS_REQ = 1000;
+
+export const REINCARNATION_JOKERS = [
+  { id: 'digit_greed', emoji: '🔢', name: 'digit baron', cost: 10, desc: '+25% mult for every digit (0-9) in your rolled string.' },
+  { id: 'void_walker', emoji: '🕳️', name: 'void walker', cost: 12, desc: '+40% mult for every leading [None] (∅) in your roll.' },
+  { id: 'case_chaos', emoji: '🎭', name: 'case joker', cost: 15, desc: '×2 mult if your string has both uppercase and lowercase.' },
+  { id: 'rule_cascade', emoji: '⛓️', name: 'rule cascade', cost: 20, desc: '×1.35 mult per matched rule on the roll.' },
+  { id: 'palindrome_echo', emoji: '🪞', name: 'mirror echo', cost: 25, desc: '×3 mult if your string contains any 3+ char palindrome.' },
+  { id: 'steel_reserve', emoji: '🛡️', name: 'steel reserve', cost: 30, desc: '×1.5 mult for every Steel-enchanted slot you own.' },
+  { id: 'glass_cannon', emoji: '💎', name: 'glass cannon', cost: 35, desc: '×2.5 mult while you have at least one Glass slot.' },
+  { id: 'soul_harvester', emoji: '👻', name: 'soul harvester', cost: 40, desc: '+50% Soul Points earned on every round clear.' }
+];
+
+export const PHANTASM_UPGRADES = [
+  { id: 'phBaseMult', name: 'spectral power', desc: '+50% base roll score on every run per level.', baseCost: 2, costScale: 2.2, maxLevel: 20 },
+  { id: 'phStartSoul', name: 'soul inheritance', desc: 'start every new run with +10 extra Soul Points.', baseCost: 3, costScale: 2.5, maxLevel: 10 },
+  { id: 'phExtraRolls', name: 'borrowed time', desc: '+1 roll per round per level (5 -> 8).', baseCost: 8, costScale: 3.5, maxLevel: 3 },
+  { id: 'phShopSlots', name: 'expanded shop', desc: '+1 Joker offered in the shop per level (3 -> 6).', baseCost: 5, costScale: 3.0, maxLevel: 3 }
+];
+
+export const SLOT_ENCHANTS = {
+  gold: { id: 'gold', name: 'gold', cost: 8, color: '#ffca28', desc: '+50% score when this slot is not [None].' },
+  steel: { id: 'steel', name: 'steel', cost: 12, color: '#94a3b8', desc: '+25% passive mult every roll (even if [None]).' },
+  glass: { id: 'glass', name: 'glass', cost: 15, color: '#38bdf8', desc: '×2 score when active (15% shatter chance per roll).' },
+  chrome: { id: 'chrome', name: 'chrome', cost: 20, color: '#f472b6', desc: '+100% score when this slot rolls a digit (0-9).' }
+};

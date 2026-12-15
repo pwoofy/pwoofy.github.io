@@ -1,5 +1,5 @@
 import { RULES } from '../data.js';
-import { getDiscoveredCount, getMultiplier, getRuleRarityBoost } from '../engine.js';
+import { getDiscoveredCount, getMultiplier, getRuleRarityBoost, isReincarnated, getReincarnationRuleScore } from '../engine.js';
 import { formatNum } from '../format.js';
 
 export function initIndex(ctx) {
@@ -9,6 +9,10 @@ export function initIndex(ctx) {
 
   function render() {
     const state = ctx.getState();
+    const reinc = isReincarnated(state);
+    if (reinc && (!state.unlockedRules || state.unlockedRules.length < RULES.length)) {
+      state.unlockedRules = RULES.map((r) => r.id);
+    }
     const query = searchInput.value.trim().toLowerCase();
     const discoveredCount = getDiscoveredCount(state);
     indexCount.textContent = `${discoveredCount}/${RULES.length}`;
@@ -17,7 +21,7 @@ export function initIndex(ctx) {
     const mult = getMultiplier(state);
 
     for (const rule of RULES) {
-      const isUnlocked = state.unlockedRules.includes(rule.id);
+      const isUnlocked = reinc || state.unlockedRules.includes(rule.id);
       const hits = state.ruleHits[rule.id] || 0;
       const isDiscovered = hits > 0;
       const example = state.ruleExamples[rule.id] || '';
@@ -51,7 +55,9 @@ export function initIndex(ctx) {
         `;
       } else {
         const stateClass = isDiscovered ? '' : 'undiscovered-card';
-        const ptsVal = Math.round(rule.points * getRuleRarityBoost(rule, state) * mult);
+        const valText = reinc
+          ? `+${formatNum(getReincarnationRuleScore(rule.rarity))} score`
+          : `+${formatNum(Math.round(rule.points * getRuleRarityBoost(rule, state) * mult))}`;
         card.className = `index-card rarity-${rule.rarity} ${stateClass}`;
         card.innerHTML = `
           <div class="index-card-top">
@@ -61,7 +67,7 @@ export function initIndex(ctx) {
           <div class="index-card-name">${rule.name}</div>
           <div class="index-card-desc">${rule.desc}</div>
           <div class="index-card-footer">
-            <span class="index-pts">+${formatNum(ptsVal)}</span>
+            <span class="index-pts">${valText}</span>
             <span class="index-example" title="${example}">${example || 'unseen'}</span>
           </div>
         `;
@@ -73,6 +79,7 @@ export function initIndex(ctx) {
 
   function updateInPlace(matchedIds) {
     const state = ctx.getState();
+    const reinc = isReincarnated(state);
     const discoveredCount = getDiscoveredCount(state);
     indexCount.textContent = `${discoveredCount}/${RULES.length}`;
     const mult = getMultiplier(state);
@@ -86,7 +93,11 @@ export function initIndex(ctx) {
       const ptsEl = card.querySelector('.index-pts');
       const exEl = card.querySelector('.index-example');
       if (hitsEl) hitsEl.textContent = `x${formatNum(state.ruleHits[id] || 0)}`;
-      if (ptsEl && rule) ptsEl.textContent = `+${formatNum(Math.round(rule.points * getRuleRarityBoost(rule, state) * mult))}`;
+      if (ptsEl && rule) {
+        ptsEl.textContent = reinc
+          ? `+${formatNum(getReincarnationRuleScore(rule.rarity))} score`
+          : `+${formatNum(Math.round(rule.points * getRuleRarityBoost(rule, state) * mult))}`;
+      }
       if (exEl) {
         const ex = state.ruleExamples[id] || '';
         exEl.textContent = ex || 'unseen';

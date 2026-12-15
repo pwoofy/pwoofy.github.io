@@ -1,11 +1,14 @@
 import { D } from './bignum.js';
-import { MAX_LENGTH, SLOT_FILTERS, SLOT_FILTER_ORDER, TRIALS } from './data.js';
+import { MAX_LENGTH, SLOT_ENCHANTS, SLOT_FILTERS, SLOT_FILTER_ORDER, TRIALS } from './data.js';
 import {
   checkActiveTrialCompletion,
   checkCompilerSpecs,
   checkMilestones,
   evaluateRoll,
+  evaluateReincarnatedRoll,
+  getReincarnationRuleScore,
   generateRoll,
+  isReincarnated,
   getActiveCharset,
   getActiveFilterCount,
   getCooldownMs,
@@ -48,6 +51,7 @@ import { initNumerator } from './ui/numerator.js';
 import { initGuide } from './ui/guide.js';
 import { initFusion } from './ui/fusion.js';
 import { initCrystallize } from './ui/crystallize.js';
+import { initReincarnate } from './ui/reincarnate.js';
 
 let state = loadState();
 let isRolling = false;
@@ -55,9 +59,11 @@ let cooldownEnd = 0;
 let cooldownDuration = 0;
 let lastFrameTime = Date.now();
 let lastAutobuyTime = 0;
+let lastGardenRenderTime = 0;
 
 const el = {
   points: document.getElementById('points-display'),
+  pointsHeaderWrap: document.getElementById('points-header-wrap'),
   rpHeaderWrap: document.getElementById('rp-header-wrap'),
   rpDisplay: document.getElementById('rp-display'),
   ppHeaderWrap: document.getElementById('pp-header-wrap'),
@@ -74,6 +80,12 @@ const el = {
   scDisplay: document.getElementById('sc-display'),
   cpHeaderWrap: document.getElementById('cp-header-wrap'),
   cpDisplay: document.getElementById('cp-display'),
+  reincHeaderWrap: document.getElementById('reinc-header-wrap'),
+  reincDisplay: document.getElementById('reinc-display'),
+  soulDisplay: document.getElementById('soul-display'),
+  phantasmDisplay: document.getElementById('phantasm-display'),
+  jokersTabBtn: document.getElementById('jokers-tab-btn'),
+  enchantsTabBtn: document.getElementById('enchants-tab-btn'),
   activeTrialBanner: document.getElementById('active-trial-banner'),
   prestigeTabBtn: document.getElementById('prestige-tab-btn'),
   ascensionTabBtn: document.getElementById('ascension-tab-btn'),
@@ -183,6 +195,24 @@ function cycleSlotFilter(index) {
 }
 
 function renderSlotFilters() {
+  const reinc = isReincarnated(state);
+  if (reinc) {
+    el.filterMeta.classList.add('hidden');
+    const enchArr = state.slotEnchants || Array(MAX_LENGTH).fill(null);
+    Array.from(el.slots.children).forEach((cell, i) => {
+      const enchKey = enchArr[i];
+      const ench = enchKey ? SLOT_ENCHANTS[enchKey] : null;
+      const box = cell.querySelector('.char-slot');
+      const tag = cell.querySelector('.slot-filter-tag');
+      cell.classList.remove('filterable');
+      box.classList.toggle('has-filter', Boolean(ench));
+      box.style.borderColor = ench ? ench.color : '';
+      tag.textContent = ench ? ench.name : '';
+      tag.style.color = ench ? ench.color : '';
+    });
+    return;
+  }
+
   const maxFilters = getMaxSlotFilters(state);
   const activeCount = getActiveFilterCount(state);
   el.filterMeta.classList.toggle('hidden', maxFilters <= 0);
@@ -194,7 +224,9 @@ function renderSlotFilters() {
     const tag = cell.querySelector('.slot-filter-tag');
     cell.classList.toggle('filterable', maxFilters > 0);
     box.classList.toggle('has-filter', Boolean(filterKey));
+    box.style.borderColor = '';
     tag.textContent = filterKey && SLOT_FILTERS[filterKey] ? SLOT_FILTERS[filterKey].label : '';
+    tag.style.color = '';
   });
 }
 
@@ -270,7 +302,31 @@ function renderHeader() {
   el.compilerStageBtn.classList.toggle('hidden', state.totalReAscensions <= 0);
   el.firewallStageBtn.classList.toggle('hidden', (state.reAscensionUpgrades.theFirewall || 0) <= 0);
 
-  el.autoBtn.classList.toggle('hidden', state.upgrades.autoRoll <= 0);
+  const reinc = isReincarnated(state);
+  if (el.pointsHeaderWrap) el.pointsHeaderWrap.classList.toggle('hidden', reinc);
+  if (el.reincHeaderWrap) {
+    el.reincHeaderWrap.classList.toggle('hidden', !reinc);
+    if (reinc) {
+      el.reincDisplay.textContent = `R${state.reincarnations}`;
+      el.soulDisplay.textContent = formatNum(state.soulPoints || 0);
+      if (el.phantasmDisplay) el.phantasmDisplay.textContent = formatNum(state.phantasm || 0);
+    }
+  }
+  if (el.jokersTabBtn) el.jokersTabBtn.classList.toggle('hidden', !reinc);
+  if (el.enchantsTabBtn) el.enchantsTabBtn.classList.toggle('hidden', !reinc);
+
+  if (reinc) {
+    // Reincarnation removes all prior reset layers & stage tabs
+    [el.rpHeaderWrap, el.ppHeaderWrap, el.apHeaderWrap, el.rapHeaderWrap, el.tpHeaderWrap, el.spHeaderWrap, el.scHeaderWrap, el.cpHeaderWrap,
+     el.prestigeTabBtn, el.ascensionTabBtn, el.reascensionTabBtn, el.transcendenceTabBtn, el.singularityTabBtn, el.ignitionTabBtn, el.crystallizeTabBtn,
+     el.mutatorStageBtn, el.synthStageBtn, el.trialsStageBtn, el.compilerStageBtn, el.firewallStageBtn, el.researchStageBtn, el.matrixStageBtn, el.loomStageBtn, el.numeratorStageBtn, el.singularityStageBtn, el.fusionStageBtn, el.gardenStageBtn
+    ].forEach((node) => { if (node) node.classList.add('hidden'); });
+    document.querySelectorAll('.tab-btn[data-tab="upgrades"], .tab-btn[data-tab="catalog"], .tab-btn[data-tab="rebirth"]').forEach((b) => b.classList.add('hidden'));
+  } else {
+    document.querySelectorAll('.tab-btn[data-tab="upgrades"], .tab-btn[data-tab="catalog"], .tab-btn[data-tab="rebirth"]').forEach((b) => b.classList.remove('hidden'));
+  }
+
+  el.autoBtn.classList.toggle('hidden', reinc || state.upgrades.autoRoll <= 0);
   if (state.upgrades.autoRoll > 0) {
     el.autoBtn.textContent = `auto: ${state.autoEnabled ? 'on' : 'off'}`;
     el.autoBtn.classList.toggle('active-toggle', state.autoEnabled);
@@ -350,11 +406,13 @@ function renderAll() {
   singularityUI.render();
   fusionUI.render();
   crystallizeUI.render();
+  reincarnateUI.render();
   guideUI.render();
 }
 
 function executeRoll() {
   if (isRolling || Date.now() < cooldownEnd) return;
+  if (isReincarnated(state) && (state.runGameOver || state.runPhase !== 'playing')) return;
   isRolling = true;
   el.rollBtn.disabled = true;
 
@@ -397,12 +455,20 @@ function executeRoll() {
 
 function finishRoll(roll) {
   const { matches, totalEarned, isCrit, critMult, finalMult } = evaluateRoll(roll, state);
-  state.points = D(state.points).add(totalEarned);
-  state.pointsThisRebirth = D(state.pointsThisRebirth || 0).add(totalEarned);
-  state.totalPointsEarned = D(state.totalPointsEarned).add(totalEarned);
+  const reinc = isReincarnated(state);
+  let displayEarned = totalEarned;
+  if (reinc) {
+    const rep = evaluateReincarnatedRoll(roll, matches, state);
+    reincarnateUI.setLastRollReport(rep);
+    displayEarned = rep.score;
+  } else {
+    state.points = D(state.points).add(totalEarned);
+    state.pointsThisRebirth = D(state.pointsThisRebirth || 0).add(totalEarned);
+    state.totalPointsEarned = D(state.totalPointsEarned).add(totalEarned);
+  }
   state.totalRolls += 1;
 
-  if (D(totalEarned).gt(state.bestRoll)) {
+  if (!reinc && D(totalEarned).gt(state.bestRoll)) {
     state.bestRoll = D(totalEarned);
     state.bestRollStr = roll.activeString;
   }
@@ -434,7 +500,8 @@ function finishRoll(roll) {
   if (state.history.length > 50) state.history.pop();
 
   el.length.textContent = `len: ${roll.activeString.length}`;
-  renderMatches(matches, totalEarned, isCrit, critMult);
+  renderMatches(reinc ? matches.map((m) => ({ ...m, earned: D(getReincarnationRuleScore(m.rarity)) })) : matches, displayEarned, reinc ? false : isCrit, critMult);
+  if (reinc) renderSlotFilters();
   sfxUI.playRollChime(matches);
   saveState(state);
 
@@ -445,6 +512,7 @@ function finishRoll(roll) {
     statsUI.renderStats();
     renderHistory();
     refreshAffordability();
+    if (isReincarnated(state)) reincarnateUI.render();
     indexUI.updateInPlace(matchedIds);
     if (D(compilerGained).gt(0)) reAscensionUI.renderCompiler();
     if (!el.stageMutator.classList.contains('hidden') && !mechanicsUI.hasActiveMutatorString()) {
@@ -514,7 +582,8 @@ function tickLoop() {
   }
 
   if ((state.totalCrystallizations || 0) > 0) {
-    if (tickGarden(state, dtSec) && !el.stageGarden.classList.contains('hidden')) {
+    if (tickGarden(state, dtSec) && !el.stageGarden.classList.contains('hidden') && now - lastGardenRenderTime >= 500) {
+      lastGardenRenderTime = now;
       crystallizeUI.renderGarden();
     }
   }
@@ -597,6 +666,7 @@ const numeratorUI = initNumerator(ctx);
 const singularityUI = initSingularity(ctx);
 const fusionUI = initFusion(ctx);
 const crystallizeUI = initCrystallize(ctx);
+const reincarnateUI = initReincarnate(ctx);
 const guideUI = initGuide(ctx);
 initDebug(ctx);
 

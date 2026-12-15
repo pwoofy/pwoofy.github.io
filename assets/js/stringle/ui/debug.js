@@ -1,6 +1,6 @@
 import { D } from '../bignum.js';
 import { MAX_LENGTH, RULES } from '../data.js';
-import { checkMilestones, ensureCompilerSpecs, startFirewallStage } from '../engine.js';
+import { checkMilestones, ensureCompilerSpecs, performReincarnation, startFirewallStage } from '../engine.js';
 import { saveState } from '../save.js';
 
 export function initDebug(ctx) {
@@ -259,6 +259,16 @@ export function initDebug(ctx) {
       ctx.renderAll();
     });
   });
+
+  const debugReincBtn = document.getElementById('debug-reincarnate-btn');
+  if (debugReincBtn) {
+    debugReincBtn.addEventListener('click', () => {
+      const state = ctx.getState();
+      performReincarnation(state, true);
+      saveState(state);
+      ctx.renderAll();
+    });
+  }
 
   debugForceRollBtn.addEventListener('click', () => {
     const raw = debugStrInput.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, MAX_LENGTH);

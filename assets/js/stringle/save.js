@@ -263,7 +263,29 @@ export function createDefaultState() {
     grasslandsMaxStage: 1,
     grasslandsWinsOnStage: 0,
     grasslandsPlayerHp: D(100),
-    grasslandsEnemyHp: D(50)
+    grasslandsEnemyHp: D(50),
+    reincarnations: 0,
+    soulPoints: D(0),
+    phantasm: D(0),
+    phantasmUpgrades: {
+      phBaseMult: 0,
+      phStartSoul: 0,
+      phExtraRolls: 0,
+      phShopSlots: 0
+    },
+    ante: 0,
+    anteRound: 1,
+    anteRollsLeft: 5,
+    anteScore: D(0),
+    runRoundsCleared: 0,
+    runBestRoll: D(0),
+    runGameOver: null,
+    runPhase: 'playing',
+    activeBossBlind: null,
+    bossChoices: [],
+    jokerShop: [],
+    ownedJokers: [],
+    slotEnchants: Array(MAX_LENGTH).fill(null)
   };
 }
 
@@ -436,7 +458,24 @@ function mergeParsed(parsed) {
     grasslandsMaxStage: Math.max(1, safeInt(parsed.grasslandsMaxStage, 1)),
     grasslandsWinsOnStage: safeInt(parsed.grasslandsWinsOnStage, 0),
     grasslandsPlayerHp: safeDec(parsed.grasslandsPlayerHp, 100, D(100)),
-    grasslandsEnemyHp: safeDec(parsed.grasslandsEnemyHp, 50, D(50))
+    grasslandsEnemyHp: safeDec(parsed.grasslandsEnemyHp, 50, D(50)),
+    reincarnations: safeInt(parsed.reincarnations, 0),
+    soulPoints: safeDec(parsed.soulPoints, 0),
+    phantasm: safeDec(parsed.phantasm, 0),
+    phantasmUpgrades: { ...def.phantasmUpgrades, ...(parsed.phantasmUpgrades || {}) },
+    ante: safeInt(parsed.ante, 0),
+    anteRound: Math.max(1, Math.min(3, safeInt(parsed.anteRound, 1))),
+    anteRollsLeft: Math.max(0, safeInt(parsed.anteRollsLeft, 5)),
+    anteScore: safeDec(parsed.anteScore, 0),
+    runRoundsCleared: safeInt(parsed.runRoundsCleared, 0),
+    runBestRoll: safeDec(parsed.runBestRoll, 0),
+    runGameOver: parsed.runGameOver || null,
+    runPhase: typeof parsed.runPhase === 'string' ? parsed.runPhase : 'playing',
+    activeBossBlind: parsed.activeBossBlind || null,
+    bossChoices: Array.isArray(parsed.bossChoices) ? parsed.bossChoices : [],
+    jokerShop: Array.isArray(parsed.jokerShop) ? parsed.jokerShop : [],
+    ownedJokers: Array.isArray(parsed.ownedJokers) ? parsed.ownedJokers : [],
+    slotEnchants: Array.isArray(parsed.slotEnchants) && parsed.slotEnchants.length === MAX_LENGTH ? parsed.slotEnchants : Array(MAX_LENGTH).fill(null)
   };
 }
 
