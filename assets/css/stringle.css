@@ -127,6 +127,9 @@ body::after {
   flex-wrap: wrap;
   gap: 5px;
   margin-bottom: 8px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .stage-tab-btn {
@@ -137,6 +140,19 @@ body::after {
   border: 1px solid #443c3c;
   padding: 5px 12px;
   cursor: pointer;
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .stage-tabs {
+    gap: 4px;
+  }
+  .stage-tab-btn,
+  .tab-btn {
+    font-size: 0.78rem;
+    padding: 4px 8px;
+  }
 }
 
 .stage-tab-btn:hover {
