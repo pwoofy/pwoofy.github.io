@@ -1,7 +1,10 @@
 import { D } from '../bignum.js';
 import { DEFEAT_HIM_COST, MAX_LENGTH, RULES, TRANSCENDENCE_UPGRADES } from '../data.js';
 import { rerollCompilerSpecs } from './mechanics.js';
+import { getEpBoost } from './numerator.js';
 import { getDilatedTimeExp } from './singularity.js';
+import { getPlasmaTpSpMult } from './fusion.js';
+import { getPendingAP } from './resets.js';
 
 export function getTranscendenceUpgradeCost(upgradeId, level) {
   const upg = TRANSCENDENCE_UPGRADES.find((u) => u.id === upgradeId);
@@ -10,7 +13,7 @@ export function getTranscendenceUpgradeCost(upgradeId, level) {
 }
 
 export function getCosmicScaleMult(state) {
-  return D(10).pow(state.transcendenceUpgrades?.cosmicScale || 0);
+  return D(4).pow(state.transcendenceUpgrades?.cosmicScale || 0);
 }
 
 export function getLoomMaxThreads(state) {
@@ -42,8 +45,11 @@ export function getPendingTP(state) {
 
   const base = mc.gte(DEFEAT_HIM_COST) ? mc.div(DEFEAT_HIM_COST).sqrt() : D(1);
   const mult = D(1 + (state.totalTranscendences || 0) * 0.5)
-    .mul(D(2.5).pow(state.transcendenceUpgrades?.tpAmplifier || 0));
-  const res = base.mul(mult).pow(getDilatedTimeExp(state)).floor();
+    .mul(D(2.5).pow(state.transcendenceUpgrades?.tpAmplifier || 0))
+    .mul(getEpBoost(state))
+    .mul(getPlasmaTpSpMult(state));
+  const dtExp = 1 + (getDilatedTimeExp(state) - 1) * 0.35;
+  const res = base.mul(mult).pow(dtExp).floor();
   return res.lt(1) ? D(1) : res;
 }
 
@@ -106,7 +112,7 @@ export function performTranscendence(state) {
   state.firewallPoints = D(0);
   state.firewallStage = 1;
   state.firewallMaxStage = 1;
-  state.firewallEverMaxStage = keepLayers ? 1000 : 1;
+  state.firewallEverMaxStage = keepLayers ? 100 : 1;
   state.firewallWinsOnStage = 0;
   state.firewallPlayerHp = D(100);
   state.firewallEnemyHp = D(40);
@@ -154,4 +160,14 @@ export function buyMaxTranscendenceUpgrades(state) {
     bought = true;
   }
   return bought;
+}
+
+export function tickPassiveAP(state, dtSec) {
+  const lvl = state.transcendenceUpgrades?.passiveAp || 0;
+  if (lvl <= 0 || dtSec <= 0) return D(0);
+  const rate = getPendingAP(state).mul(lvl * 0.02);
+  if (rate.lte(0)) return D(0);
+  const gain = rate.mul(dtSec);
+  state.ascensionPoints = D(state.ascensionPoints || 0).add(gain);
+  return gain;
 }

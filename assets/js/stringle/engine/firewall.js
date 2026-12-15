@@ -5,6 +5,7 @@ import { getCritChance, getCritMultiplier, isItemAutoOn } from './core.js';
 import { getFluxFirewallExp, getFluxFirewallMult } from './research.js';
 import { getCosmicScaleMult, hasLoomThread } from './transcendence.js';
 import { getDilatedTimeExp } from './singularity.js';
+import { getFacetCombatStats } from './crystallize.js';
 
 const AUTO_INTERVALS = [0, 1500, 1200, 900, 700, 500, 400, 300, 220, 150, 100];
 
@@ -191,13 +192,13 @@ export function executeFirewallStrike(state) {
   const rcMult = getRebootPassiveMult(state)
     .mul(getFirewallOverdriveMult(state))
     .mul(getFirewallSingularityMult(state))
-    .mul(hasLoomThread(state, 'crimson') ? 50 : 1);
+    .mul(hasLoomThread(state, 'crimson') ? 10 : 1);
   const baseExp = 1 +
     (state.rebootUpgrades?.kernelOverclock || 0) * 0.04 +
     (state.rebootUpgrades?.omegaKernel || 0) * 0.1 +
     (state.reAscensionUpgrades?.fwSingularity || 0) * 0.02 +
     (state.firewallUpgrades?.atkDefExp || 0) * 0.015 +
-    (hasLoomThread(state, 'crimson') ? 0.06 : 0) +
+    (hasLoomThread(state, 'crimson') ? 0.03 : 0) +
     (best >= 750 ? 0.05 : 0);
   const fluxSyncMult = 1 + (state.rebootUpgrades?.fluxSync || 0) * 0.2;
   const fluxExp = 1 + (getFluxFirewallExp(state) - 1) * fluxSyncMult;
@@ -294,6 +295,87 @@ export function executeFirewallStrike(state) {
     str,
     stageCleared: false,
     log: `matched ${matchCount} rules (ATK ${formatNum(atk)}${critTag} / DEF ${formatNum(def)})${doubleStrike ? ' [2x]' : ''} -> dealt ${formatNum(totalDmg)}, took ${formatNum(dmgToPlayer)} dmg.`
+  };
+}
+
+export function getGrasslandsEnemyStats(stage) {
+  const s = Math.max(1, stage || 1);
+  return {
+    hp: D(50).mul(D(1.55).pow(s - 1)).floor(),
+    atk: D(15).mul(D(1.4).pow(s - 1)).floor(),
+    def: D(5).mul(D(1.35).pow(s - 1)).floor(),
+    csReward: D(5).mul(s).floor()
+  };
+}
+
+export function startGrasslandsStage(state, stageNum) {
+  const clamped = Math.max(1, Math.min(state.grasslandsMaxStage || 1, stageNum));
+  state.grasslandsStage = clamped;
+  state.grasslandsWinsOnStage = 0;
+  state.grasslandsPlayerHp = getFacetCombatStats(state).maxHp;
+  state.grasslandsEnemyHp = getGrasslandsEnemyStats(clamped).hp;
+}
+
+export function executeGrasslandsStrike(state) {
+  let str = '';
+  for (let i = 0; i < MAX_LENGTH; i++) {
+    str += CHARSET[Math.floor(Math.random() * CHARSET.length)];
+  }
+
+  let matchCount = 0;
+  for (const rule of RULES) {
+    if (!state.unlockedRules.includes(rule.id)) continue;
+    if (rule.check(str, 0)) matchCount += 1;
+  }
+
+  // World 2: Grasslands — ATK & DEF are ONLY powered by equipped Facet Forge Cut Gems!
+  const gemStats = getFacetCombatStats(state);
+  const ruleMult = 1 + matchCount * 0.15;
+  const atk = gemStats.atk.mul(ruleMult).floor();
+  const def = gemStats.def.mul(ruleMult).floor();
+  const enemy = getGrasslandsEnemyStats(state.grasslandsStage || 1);
+  const rawDiff = atk.sub(enemy.def);
+  const dmg = atk.lte(0) ? D(0) : (rawDiff.lt(1) ? D(1) : rawDiff);
+
+  state.grasslandsEnemyHp = D(state.grasslandsEnemyHp).sub(dmg);
+
+  if (state.grasslandsEnemyHp.lte(0)) {
+    state.grasslandsWinsOnStage = (state.grasslandsWinsOnStage || 0) + 1;
+    let stageCleared = false;
+    if (state.grasslandsWinsOnStage >= 3) {
+      stageCleared = true;
+      state.crystalPoints = D(state.crystalPoints || 0).add(enemy.csReward);
+      if (state.grasslandsStage === state.grasslandsMaxStage) {
+        state.grasslandsMaxStage += 1;
+      }
+      startGrasslandsStage(state, state.grasslandsStage);
+    } else {
+      state.grasslandsEnemyHp = enemy.hp;
+    }
+    return {
+      str,
+      stageCleared,
+      log: `[GRASSLANDS] matched ${matchCount} rules (Gem ATK ${formatNum(atk)} / DEF ${formatNum(def)}) -> ${formatNum(dmg)} dmg. ${stageCleared ? `STAGE CLEARED! +${formatNum(enemy.csReward)} CS!` : `defeated (${state.grasslandsWinsOnStage}/3).`}`
+    };
+  }
+
+  const rawEnemyDmg = enemy.atk.sub(def);
+  const dmgToPlayer = rawEnemyDmg.lt(0) ? D(0) : rawEnemyDmg;
+  state.grasslandsPlayerHp = D(state.grasslandsPlayerHp).sub(dmgToPlayer);
+
+  if (state.grasslandsPlayerHp.lte(0)) {
+    startGrasslandsStage(state, state.grasslandsStage);
+    return {
+      str,
+      stageCleared: false,
+      log: `[GRASSLANDS] Gem ATK ${formatNum(atk)} / DEF ${formatNum(def)} -> dealt ${formatNum(dmg)}, took ${formatNum(dmgToPlayer)}. defeated! equip stronger Cut Gems.`
+    };
+  }
+
+  return {
+    str,
+    stageCleared: false,
+    log: `[GRASSLANDS] matched ${matchCount} rules (Gem ATK ${formatNum(atk)} / DEF ${formatNum(def)}) -> dealt ${formatNum(dmg)}, took ${formatNum(dmgToPlayer)} dmg.`
   };
 }
 

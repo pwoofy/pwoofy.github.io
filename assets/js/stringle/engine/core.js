@@ -20,6 +20,7 @@ import { getEntropyBoost, getSynthCost, getSynthTickCost } from './mechanics.js'
 import { getMatrixFoldBonus, getRuleOverdriveMult } from './matrix.js';
 import { getCosmicScaleMult, hasLoomThread } from './transcendence.js';
 import { getDilatedTimeExp } from './singularity.js';
+import { getPlasmaGlobalExp, getPlasmaPointMult } from './fusion.js';
 
 export function clampNum(v) {
   const d = D(v);
@@ -190,7 +191,7 @@ export function getAPMultiplier(state) {
   mult = mult.mul(D(5).pow(state.reAscensionUpgrades.rapApSurge || 0));
   mult = mult.mul(getRapApSynergy(state));
   mult = mult.mul(getCosmicScaleMult(state));
-  if (hasLoomThread(state, 'entropy')) mult = mult.mul(1000);
+  if (hasLoomThread(state, 'entropy')) mult = mult.mul(25);
   return mult;
 }
 
@@ -201,14 +202,14 @@ export function getRPMultiplier(state) {
   return D(rbMult * ppMult * compMult)
     .mul(getPpRpSynergy(state))
     .mul(getCosmicScaleMult(state))
-    .mul(hasLoomThread(state, 'gilded') ? 1000 : 1);
+    .mul(hasLoomThread(state, 'gilded') ? 25 : 1);
 }
 
 export function getPPMultiplier(state) {
   return D(3).pow(state.ascensionUpgrades.ppCascade || 0)
     .mul(getApPpSynergy(state))
     .mul(getCosmicScaleMult(state))
-    .mul(hasLoomThread(state, 'gilded') ? 1000 : 1);
+    .mul(hasLoomThread(state, 'gilded') ? 25 : 1);
 }
 
 export function getMultiplierBreakdown(state) {
@@ -237,11 +238,12 @@ export function getMultiplierBreakdown(state) {
     .mul(ocMult)
     .mul(rpSyn)
     .mul(getCosmicScaleMult(state))
-    .mul(hasLoomThread(state, 'gilded') ? 1000 : 1);
+    .mul(getPlasmaPointMult(state))
+    .mul(hasLoomThread(state, 'gilded') ? 25 : 1);
 
   const matrixFold = getMatrixFoldBonus(state);
   const dtExp = getDilatedTimeExp(state);
-  const foldExp = (1 + (state.reAscensionUpgrades.realityFold || 0) * 0.08 + matrixFold) * dtExp;
+  const foldExp = (1 + (state.reAscensionUpgrades.realityFold || 0) * 0.08 + matrixFold) * dtExp * getPlasmaGlobalExp(state);
   let total = rawTotal.pow(foldExp);
   if (state.isDilated) {
     total = total.pow(0.55);

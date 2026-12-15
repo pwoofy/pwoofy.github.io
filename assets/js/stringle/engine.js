@@ -6,3 +6,6 @@ export * from './engine/research.js';
 export * from './engine/matrix.js';
 export * from './engine/transcendence.js';
 export * from './engine/singularity.js';
+export * from './engine/numerator.js';
+export * from './engine/fusion.js';
+export * from './engine/crystallize.js';

@@ -29,7 +29,8 @@ export function getFluxFirewallMult(state) {
 export function getFluxFirewallExp(state) {
   const f = D(state.flux || 0);
   if (f.lte(0)) return 1;
-  return 1 + f.add(1).log10() * 0.15;
+  const logF = f.add(1).log10();
+  return 1 + Math.min(6, logF) * 0.15 + Math.max(0, logF - 6) * 0.04;
 }
 
 export function getFluxCbMult(state) {
@@ -120,7 +121,7 @@ export function submitPipelineContract(state, outputStr) {
     .mul(stageBonus)
     .mul(matrixMult)
     .mul(getCosmicScaleMult(state))
-    .mul(hasLoomThread(state, 'flux') ? 15 : 1)
+    .mul(hasLoomThread(state, 'flux') ? 4 : 1)
     .floor();
   const finalReward = reward.lt(1) ? D(1) : reward;
   state.flux = D(state.flux || 0).add(finalReward);

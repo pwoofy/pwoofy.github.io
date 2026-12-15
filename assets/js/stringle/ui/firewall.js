@@ -4,22 +4,27 @@ import {
   buyMaxFirewallUpgrades,
   buyMaxRebootUpgrades,
   executeFirewallStrike,
+  executeGrasslandsStrike,
   getAutoBattlerIntervalMs,
   getAutoBattlerLevel,
+  getFacetCombatStats,
   getFirewallEnemyStats,
   getFirewallEverMax,
   getFirewallMaxHp,
   getFirewallSynergyMult,
   getFirewallUpgradeCost,
   getGauntletSize,
+  getGrasslandsEnemyStats,
   getPendingRC,
   getRebootPassiveMult,
   getRebootUpgradeCost,
+  isFacetForgeUnlocked,
   isItemAutoOn,
   performReboot,
   runFirewallAutobuyer,
   setCategoryAuto,
   startFirewallStage,
+  startGrasslandsStage,
   toggleItemAuto
 } from '../engine.js';
 import { formatMult, formatNum } from '../format.js';
@@ -34,9 +39,12 @@ export function initFirewall(ctx) {
   const el = {
     fpDisplay: document.getElementById('fw-fp-display'),
     synergyDisplay: document.getElementById('fw-synergy-display'),
+    worldToggleBtn: document.getElementById('fw-world-toggle'),
     stageLabel: document.getElementById('fw-stage-label'),
     prevStageBtn: document.getElementById('fw-prev-stage'),
     nextStageBtn: document.getElementById('fw-next-stage'),
+    stageJumpInput: document.getElementById('fw-stage-jump'),
+    stageJumpBtn: document.getElementById('fw-stage-jump-btn'),
     gauntletLabel: document.getElementById('fw-gauntlet-label'),
     playerHpText: document.getElementById('fw-player-hp-text'),
     playerHpFill: document.getElementById('fw-player-hp-fill'),
@@ -67,23 +75,51 @@ export function initFirewall(ctx) {
     const enemy = getFirewallEnemyStats(state.firewallStage, state);
     const gauntletSize = getGauntletSize(state);
 
-    if (D(state.firewallPlayerHp).lte(0) || D(state.firewallPlayerHp).gt(maxHp)) state.firewallPlayerHp = maxHp;
-    if (D(state.firewallEnemyHp).lte(0) || D(state.firewallEnemyHp).gt(enemy.hp)) state.firewallEnemyHp = enemy.hp;
+    const isW2 = state.firewallWorld === 2 && isFacetForgeUnlocked(state);
+    if (el.worldToggleBtn) {
+      el.worldToggleBtn.classList.toggle('hidden', !isFacetForgeUnlocked(state));
+      el.worldToggleBtn.textContent = isW2 ? 'world 2: grasslands [switch]' : 'world 1: firewall [switch]';
+      el.worldToggleBtn.classList.toggle('active-toggle', isW2);
+    }
+
+    if (isW2) {
+      const gemStats = getFacetCombatStats(state);
+      const enemy2 = getGrasslandsEnemyStats(state.grasslandsStage || 1);
+      if (D(state.grasslandsPlayerHp).lte(0) || D(state.grasslandsPlayerHp).gt(gemStats.maxHp)) state.grasslandsPlayerHp = gemStats.maxHp;
+      if (D(state.grasslandsEnemyHp).lte(0) || D(state.grasslandsEnemyHp).gt(enemy2.hp)) state.grasslandsEnemyHp = enemy2.hp;
+
+      el.stageLabel.textContent = `grasslands ${state.grasslandsStage || 1} / ${state.grasslandsMaxStage || 1}`;
+      el.gauntletLabel.textContent = `guardian (${state.grasslandsWinsOnStage || 0}/3)`;
+      el.prevStageBtn.disabled = (state.grasslandsStage || 1) <= 1;
+      el.nextStageBtn.disabled = (state.grasslandsStage || 1) >= (state.grasslandsMaxStage || 1);
+
+      const pPct = Math.max(0, Math.min(100, D(state.grasslandsPlayerHp).div(gemStats.maxHp).toNumber() * 100));
+      const ePct = Math.max(0, Math.min(100, D(state.grasslandsEnemyHp).div(enemy2.hp).toNumber() * 100));
+      el.playerHpText.textContent = `${formatNum(state.grasslandsPlayerHp)} / ${formatNum(gemStats.maxHp)}`;
+      el.playerHpFill.style.width = `${pPct}%`;
+      el.enemyHpText.textContent = `${formatNum(state.grasslandsEnemyHp)} / ${formatNum(enemy2.hp)}`;
+      el.enemyHpFill.style.width = `${ePct}%`;
+      el.enemyStats.textContent = `ATK: ${formatNum(enemy2.atk)} | DEF: ${formatNum(enemy2.def)} | +${formatNum(enemy2.csReward)} CS (Gems Only!)`;
+    } else {
+      if (D(state.firewallPlayerHp).lte(0) || D(state.firewallPlayerHp).gt(maxHp)) state.firewallPlayerHp = maxHp;
+      if (D(state.firewallEnemyHp).lte(0) || D(state.firewallEnemyHp).gt(enemy.hp)) state.firewallEnemyHp = enemy.hp;
+
+      el.stageLabel.textContent = `stage ${state.firewallStage} / ${state.firewallMaxStage}`;
+      el.gauntletLabel.textContent = `enemy (${state.firewallWinsOnStage}/${gauntletSize})`;
+      el.prevStageBtn.disabled = state.firewallStage <= 1;
+      el.nextStageBtn.disabled = state.firewallStage >= state.firewallMaxStage;
+
+      const pPct = Math.max(0, Math.min(100, D(state.firewallPlayerHp).div(maxHp).toNumber() * 100));
+      const ePct = Math.max(0, Math.min(100, D(state.firewallEnemyHp).div(enemy.hp).toNumber() * 100));
+      el.playerHpText.textContent = `${formatNum(state.firewallPlayerHp)} / ${formatNum(maxHp)}`;
+      el.playerHpFill.style.width = `${pPct}%`;
+      el.enemyHpText.textContent = `${formatNum(state.firewallEnemyHp)} / ${formatNum(enemy.hp)}`;
+      el.enemyHpFill.style.width = `${ePct}%`;
+      el.enemyStats.textContent = `ATK: ${formatNum(enemy.atk)} | DEF: ${formatNum(enemy.def)} | +${formatNum(enemy.fpReward)} FP`;
+    }
 
     el.fpDisplay.textContent = formatNum(state.firewallPoints || 0);
     el.synergyDisplay.textContent = `×${formatMult(getFirewallSynergyMult(state))}`;
-    el.stageLabel.textContent = `stage ${state.firewallStage} / ${state.firewallMaxStage}`;
-    el.gauntletLabel.textContent = `enemy (${state.firewallWinsOnStage}/${gauntletSize})`;
-    el.prevStageBtn.disabled = state.firewallStage <= 1;
-    el.nextStageBtn.disabled = state.firewallStage >= state.firewallMaxStage;
-
-    const pPct = Math.max(0, Math.min(100, D(state.firewallPlayerHp).div(maxHp).toNumber() * 100));
-    const ePct = Math.max(0, Math.min(100, D(state.firewallEnemyHp).div(enemy.hp).toNumber() * 100));
-    el.playerHpText.textContent = `${formatNum(state.firewallPlayerHp)} / ${formatNum(maxHp)}`;
-    el.playerHpFill.style.width = `${pPct}%`;
-    el.enemyHpText.textContent = `${formatNum(state.firewallEnemyHp)} / ${formatNum(enemy.hp)}`;
-    el.enemyHpFill.style.width = `${ePct}%`;
-    el.enemyStats.textContent = `ATK: ${formatNum(enemy.atk)} | DEF: ${formatNum(enemy.def)} | +${formatNum(enemy.fpReward)} FP`;
 
     el.strikeStr.textContent = lastString;
     el.combatLog.textContent = lastLog;
@@ -210,7 +246,8 @@ export function initFirewall(ctx) {
     const interval = getAutoBattlerIntervalMs(state);
     if (interval > 0 && state.firewallAutoEnabled && now - lastStrikeTime >= interval) {
       lastStrikeTime = now;
-      const res = executeFirewallStrike(state);
+      const isW2 = state.firewallWorld === 2 && isFacetForgeUnlocked(state);
+      const res = isW2 ? executeGrasslandsStrike(state) : executeFirewallStrike(state);
       lastString = res.str;
       lastLog = res.log;
       render();
@@ -223,9 +260,9 @@ export function initFirewall(ctx) {
     }
   }
 
-  document.querySelectorAll('.fw-subtab-btn').forEach((btn) => {
+  document.querySelectorAll('[data-fw-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.fw-subtab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('[data-fw-tab]').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       const t = btn.dataset.fwTab;
       document.getElementById('fw-tab-upgrades').classList.toggle('hidden', t !== 'upgrades');
@@ -236,13 +273,25 @@ export function initFirewall(ctx) {
 
   el.strikeBtn.addEventListener('click', () => {
     const state = ctx.getState();
-    const res = executeFirewallStrike(state);
+    const isW2 = state.firewallWorld === 2 && isFacetForgeUnlocked(state);
+    const res = isW2 ? executeGrasslandsStrike(state) : executeFirewallStrike(state);
     lastString = res.str;
     lastLog = res.log;
     saveState(state);
     render();
     if (res.stageCleared) ctx.renderAll();
   });
+
+  if (el.worldToggleBtn) {
+    el.worldToggleBtn.addEventListener('click', () => {
+      const state = ctx.getState();
+      if (!isFacetForgeUnlocked(state)) return;
+      state.firewallWorld = state.firewallWorld === 2 ? 1 : 2;
+      if (state.firewallWorld === 2) startGrasslandsStage(state, state.grasslandsStage || 1);
+      saveState(state);
+      render();
+    });
+  }
 
   el.autoBtn.addEventListener('click', () => {
     const state = ctx.getState();
@@ -253,27 +302,64 @@ export function initFirewall(ctx) {
 
   el.restartBtn.addEventListener('click', () => {
     const state = ctx.getState();
-    startFirewallStage(state, state.firewallStage);
-    lastLog = `restarted stage ${state.firewallStage}. HP restored.`;
+    if (state.firewallWorld === 2 && isFacetForgeUnlocked(state)) {
+      startGrasslandsStage(state, state.grasslandsStage || 1);
+      lastLog = `restarted grasslands stage ${state.grasslandsStage || 1}. HP restored.`;
+    } else {
+      startFirewallStage(state, state.firewallStage);
+      lastLog = `restarted stage ${state.firewallStage}. HP restored.`;
+    }
     saveState(state);
     render();
   });
 
   el.prevStageBtn.addEventListener('click', () => {
     const state = ctx.getState();
-    if (state.firewallStage <= 1) return;
-    startFirewallStage(state, state.firewallStage - 1);
+    if (state.firewallWorld === 2 && isFacetForgeUnlocked(state)) {
+      if ((state.grasslandsStage || 1) <= 1) return;
+      startGrasslandsStage(state, state.grasslandsStage - 1);
+    } else {
+      if (state.firewallStage <= 1) return;
+      startFirewallStage(state, state.firewallStage - 1);
+    }
     saveState(state);
     render();
   });
 
   el.nextStageBtn.addEventListener('click', () => {
     const state = ctx.getState();
-    if (state.firewallStage >= state.firewallMaxStage) return;
-    startFirewallStage(state, state.firewallStage + 1);
+    if (state.firewallWorld === 2 && isFacetForgeUnlocked(state)) {
+      if ((state.grasslandsStage || 1) >= (state.grasslandsMaxStage || 1)) return;
+      startGrasslandsStage(state, state.grasslandsStage + 1);
+    } else {
+      if (state.firewallStage >= state.firewallMaxStage) return;
+      startFirewallStage(state, state.firewallStage + 1);
+    }
     saveState(state);
     render();
   });
+
+  if (el.stageJumpBtn && el.stageJumpInput) {
+    const doJump = () => {
+      const state = ctx.getState();
+      const target = Math.floor(Number(el.stageJumpInput.value));
+      if (!Number.isFinite(target) || target < 1) return;
+      if (state.firewallWorld === 2 && isFacetForgeUnlocked(state)) {
+        const clamped = Math.max(1, Math.min(state.grasslandsMaxStage || 1, target));
+        startGrasslandsStage(state, clamped);
+      } else {
+        const clamped = Math.max(1, Math.min(state.firewallMaxStage || 1, target));
+        startFirewallStage(state, clamped);
+      }
+      el.stageJumpInput.value = '';
+      saveState(state);
+      render();
+    };
+    el.stageJumpBtn.addEventListener('click', doJump);
+    el.stageJumpInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doJump();
+    });
+  }
 
   el.toggleAllAutoBtn.addEventListener('click', () => {
     const state = ctx.getState();

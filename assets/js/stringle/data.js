@@ -624,6 +624,90 @@ export const MILESTONES = [
     desc: 'complete all 4 ascension trials.',
     bonus: 5.0,
     check: (state) => state.completedTrials.length >= 4
+  },
+  {
+    id: 'm_reascend_1',
+    name: 're:booted',
+    desc: 'complete your first re:ascension.',
+    bonus: 8.0,
+    check: (state) => (state.totalReAscensions || 0) >= 1
+  },
+  {
+    id: 'm_fw_100',
+    name: 'firewall breacher',
+    desc: 'reach Firewall Stage 100.',
+    bonus: 12.0,
+    check: (state) => Math.max(state.firewallEverMaxStage || 1, state.firewallMaxStage || 1) >= 100
+  },
+  {
+    id: 'm_fw_500',
+    name: 'pipeline engineer',
+    desc: 'reach Firewall Stage 500 and unlock Research.',
+    bonus: 20.0,
+    check: (state) => Math.max(state.firewallEverMaxStage || 1, state.firewallMaxStage || 1) >= 500
+  },
+  {
+    id: 'm_fw_1000',
+    name: 'matrix walker',
+    desc: 'reach Firewall Stage 1,000 and unlock The Matrix.',
+    bonus: 35.0,
+    check: (state) => Math.max(state.firewallEverMaxStage || 1, state.firewallMaxStage || 1) >= 1000
+  },
+  {
+    id: 'm_architect',
+    name: 'architect slayer',
+    desc: 'shatter Stage 1,001 and defeat the Architect.',
+    bonus: 50.0,
+    check: (state) => Boolean(state.architectDefeated)
+  },
+  {
+    id: 'm_transcend_1',
+    name: 'weaver of reality',
+    desc: 'complete your first Transcendence.',
+    bonus: 75.0,
+    check: (state) => (state.totalTranscendences || 0) >= 1
+  },
+  {
+    id: 'm_singularity_1',
+    name: 'event horizon',
+    desc: 'complete your first Singularity collapse.',
+    bonus: 120.0,
+    check: (state) => (state.totalSingularities || 0) >= 1
+  },
+  {
+    id: 'm_ignition_1',
+    name: 'quarry foreman',
+    desc: 'complete your first Stellar Ignition.',
+    bonus: 200.0,
+    check: (state) => (state.totalIgnitions || 0) >= 1
+  },
+  {
+    id: 'm_quarry_50',
+    name: 'prismite miner',
+    desc: 'reach Depth 50 in The Quarry.',
+    bonus: 300.0,
+    check: (state) => (state.quarryMaxDepth || 1) >= 50
+  },
+  {
+    id: 'm_crystallize_1',
+    name: 'crystal botanist',
+    desc: 'complete your first Crystallization.',
+    bonus: 500.0,
+    check: (state) => (state.totalCrystallizations || 0) >= 1
+  },
+  {
+    id: 'm_all_crystals',
+    name: 'facet master',
+    desc: 'discover all 6 Crystal Species and unlock the Facet Forge & Grasslands.',
+    bonus: 750.0,
+    check: (state) => Array.isArray(state.unlockedCrystals) && state.unlockedCrystals.length >= 6
+  },
+  {
+    id: 'm_grasslands_10',
+    name: 'grasslands champion',
+    desc: 'reach Stage 10 in Firewall World 2: The Grasslands.',
+    bonus: 1200.0,
+    check: (state) => (state.grasslandsMaxStage || 1) >= 10
   }
 
 ];
@@ -1146,6 +1230,228 @@ export const RULES = [
       if (s.length !== 16) return false;
       return s.slice(0, 4) === s.slice(12).split('').reverse().join('');
     }
+  },
+  // R:AP Rules (4)
+  {
+    id: 'rap_hex_heavy',
+    name: 'hexadecimal flood',
+    desc: 'at least 10 characters are valid hex digits (0-9, a-f, A-F).',
+    points: 2500000,
+    rarity: 'legendary',
+    rapCost: 5,
+    requiresReAscension: true,
+    check: (s) => (s.match(/[0-9a-fA-F]/g) || []).length >= 10
+  },
+  {
+    id: 'rap_vowel_void',
+    name: 'consonant fortress',
+    desc: '12+ chars long with zero vowels (a, e, i, o, u).',
+    points: 8000000,
+    rarity: 'legendary',
+    rapCost: 25,
+    requiresReAscension: true,
+    check: (s) => s.length >= 12 && !/[aeiouAEIOU]/.test(s)
+  },
+  {
+    id: 'rap_triple_pair',
+    name: 'byte triad',
+    desc: 'contains at least 3 separate adjacent double characters (e.g. aa..bb..cc).',
+    points: 35000000,
+    rarity: 'mythic',
+    rapCost: 150,
+    requiresReAscension: true,
+    check: (s) => (s.match(/(.)\1/g) || []).length >= 3
+  },
+  {
+    id: 'rap_binary_run',
+    name: 'machine code',
+    desc: 'contains a 5+ character run of only 0s and 1s.',
+    points: 150000000,
+    rarity: 'unknown',
+    rapCost: 1000,
+    requiresReAscension: true,
+    check: (s) => /[01]{5,}/.test(s)
+  },
+  // TP Rules (4)
+  {
+    id: 'tp_case_wave',
+    name: 'alternating wave',
+    desc: 'contains 6+ letters in a row alternating uppercase and lowercase.',
+    points: 500000000,
+    rarity: 'epic',
+    tpCost: 2,
+    requiresTranscendence: true,
+    check: (s) => /([A-Z][a-z]){3,}|([a-z][A-Z]){3,}/.test(s)
+  },
+  {
+    id: 'tp_digit_sandwich',
+    name: 'numeric bookends',
+    desc: 'starts with 2 digits and ends with 2 digits.',
+    points: 2000000000,
+    rarity: 'legendary',
+    tpCost: 10,
+    requiresTranscendence: true,
+    check: (s) => /^\d\d.*\d\d$/.test(s)
+  },
+  {
+    id: 'tp_unique_14',
+    name: 'chromatic diversity',
+    desc: '16 chars long with all 16 characters completely unique.',
+    points: 12000000000,
+    rarity: 'epic',
+    tpCost: 50,
+    requiresTranscendence: true,
+    check: (s) => s.length === 16 && new Set(s).size === 16
+  },
+  {
+    id: 'tp_quad_mirror',
+    name: 'loom symmetry',
+    desc: 'first 3 chars equal the last 3 chars in exact order.',
+    points: 80000000000,
+    rarity: 'unknown',
+    tpCost: 250,
+    requiresTranscendence: true,
+    check: (s) => s.length >= 6 && s.slice(0, 3) === s.slice(-3)
+  },
+  // SP Rules (4)
+  {
+    id: 'sp_zero_rich',
+    name: 'event horizon',
+    desc: 'contains at least three 0s anywhere in the string.',
+    points: 5e11,
+    rarity: 'legendary',
+    spCost: 2,
+    requiresSingularity: true,
+    check: (s) => (s.match(/0/g) || []).length >= 3
+  },
+  {
+    id: 'sp_upper_majority',
+    name: 'gravity well',
+    desc: 'at least 10 uppercase letters in the string.',
+    points: 3e12,
+    rarity: 'epic',
+    spCost: 10,
+    requiresSingularity: true,
+    check: (s) => (s.match(/[A-Z]/g) || []).length >= 10
+  },
+  {
+    id: 'sp_ascii_stair',
+    name: 'tachyon ladder',
+    desc: 'contains 4 characters in strict ascending ASCII order (e.g. abcd or 4567).',
+    points: 2e13,
+    rarity: 'mythic',
+    spCost: 50,
+    requiresSingularity: true,
+    check: (s) => {
+      for (let i = 0; i <= s.length - 4; i++) {
+        const c = s.charCodeAt(i);
+        if (s.charCodeAt(i + 1) === c + 1 && s.charCodeAt(i + 2) === c + 2 && s.charCodeAt(i + 3) === c + 3) return true;
+      }
+      return false;
+    }
+  },
+  {
+    id: 'sp_double_triple',
+    name: 'twin singularities',
+    desc: 'contains two separate triple-character runs (e.g. aaa...bbb).',
+    points: 2e14,
+    rarity: 'unknown',
+    spCost: 250,
+    requiresSingularity: true,
+    check: (s) => (s.match(/(.)\1\1/g) || []).length >= 2
+  },
+  // SC Rules (4)
+  {
+    id: 'sc_digit_heavy',
+    name: 'ore vein',
+    desc: 'at least 8 digits anywhere in the string.',
+    points: 5e15,
+    rarity: 'epic',
+    scCost: 2,
+    requiresIgnition: true,
+    check: (s) => (s.match(/\d/g) || []).length >= 8
+  },
+  {
+    id: 'sc_palindrome_5',
+    name: 'stellar core',
+    desc: 'contains a 5-character palindrome substring.',
+    points: 3e16,
+    rarity: 'legendary',
+    scCost: 10,
+    requiresIgnition: true,
+    check: (s) => {
+      for (let i = 0; i <= s.length - 5; i++) {
+        if (s[i] === s[i + 4] && s[i + 1] === s[i + 3]) return true;
+      }
+      return false;
+    }
+  },
+  {
+    id: 'sc_low_entropy',
+    name: 'dense bedrock',
+    desc: '12+ chars long with 7 or fewer unique characters.',
+    points: 2e17,
+    rarity: 'mythic',
+    scCost: 50,
+    requiresIgnition: true,
+    check: (s) => s.length >= 12 && new Set(s).size <= 7
+  },
+  {
+    id: 'sc_all_letters_16',
+    name: 'pure solar flare',
+    desc: '16 chars long containing ONLY uppercase letters (A-Z).',
+    points: 2e18,
+    rarity: 'unknown',
+    scCost: 250,
+    requiresIgnition: true,
+    check: (s) => s.length === 16 && /^[A-Z]+$/.test(s)
+  },
+  // CS Rules (4)
+  {
+    id: 'cs_vowel_bloom',
+    name: 'crystal bloom',
+    desc: 'contains at least 6 vowels (a, e, i, o, u, any case).',
+    points: 5e19,
+    rarity: 'epic',
+    csCost: 2,
+    requiresCrystallize: true,
+    check: (s) => (s.match(/[aeiouAEIOU]/g) || []).length >= 6
+  },
+  {
+    id: 'cs_quad_digit',
+    name: 'prism cluster',
+    desc: 'contains 4 digits right next to each other.',
+    points: 3e20,
+    rarity: 'legendary',
+    csCost: 10,
+    requiresCrystallize: true,
+    check: (s) => /\d{4}/.test(s)
+  },
+  {
+    id: 'cs_repeat_sub3',
+    name: 'lattice echo',
+    desc: 'the same 3-character substring appears twice in the string.',
+    points: 2e21,
+    rarity: 'mythic',
+    csCost: 50,
+    requiresCrystallize: true,
+    check: (s) => {
+      for (let i = 0; i <= s.length - 3; i++) {
+        const sub = s.slice(i, i + 3);
+        if (s.indexOf(sub, i + 3) !== -1) return true;
+      }
+      return false;
+    }
+  },
+  {
+    id: 'cs_perfect_prism',
+    name: 'prismatic zenith',
+    desc: 'contains 5+ consecutive digits AND 5+ consecutive letters.',
+    points: 2e22,
+    rarity: 'unknown',
+    csCost: 250,
+    requiresCrystallize: true,
+    check: (s) => /\d{5,}/.test(s) && /[a-zA-Z]{5,}/.test(s)
   }
 
 ];
@@ -1505,7 +1811,7 @@ export const TRANSCENDENCE_UPGRADES = [
   {
     id: 'eternalLayers',
     name: 'eternal architecture',
-    desc: 'keep Firewall, Research, and Matrix unlocked permanently after Transcending.',
+    desc: 'keep The Firewall unlocked (at stage 100 milestones: Auto-Battler & Reboot) after Transcending.',
     baseCost: 1,
     costScale: 1,
     maxLevel: 1
@@ -1513,7 +1819,7 @@ export const TRANSCENDENCE_UPGRADES = [
   {
     id: 'cosmicScale',
     name: 'cosmic scale',
-    desc: '×10 to all lower currencies (Points, RP, PP, AP, R:AP, FP, RC, Flux, MC) per level.',
+    desc: '×4 to all lower currencies (Points, RP, PP, AP, R:AP, FP, RC, Flux, MC) per level.',
     baseCost: 2,
     costScale: 3.0,
     maxLevel: 20
@@ -1533,16 +1839,24 @@ export const TRANSCENDENCE_UPGRADES = [
     baseCost: 5,
     costScale: 4.0,
     maxLevel: 20
+  },
+  {
+    id: 'passiveAp',
+    name: 'passive ascension',
+    desc: 'generates +2% of your pending AP per second per level.',
+    baseCost: 2,
+    costScale: 3.0,
+    maxLevel: 10
   }
 ];
 
 export const LOOM_THREADS = [
-  { id: 'crimson', name: 'crimson thread', desc: '×50 Firewall ATK/DEF & ^1.06 Firewall exponent.' },
-  { id: 'gilded', name: 'gilded thread', desc: '×1,000 Points, RP, and PP gain.' },
-  { id: 'entropy', name: 'entropy thread', desc: '×1,000 Synth speed and AP gain.' },
-  { id: 'byte', name: 'byte thread', desc: '×50 Compiled Bytes and R:AP gain.' },
-  { id: 'flux', name: 'flux thread', desc: '×15 Flux gained per Research contract.' },
-  { id: 'matrix', name: 'matrix thread', desc: '×8 Matrix Cores (MC) gained per board.' }
+  { id: 'crimson', name: 'crimson thread', desc: '×10 Firewall ATK/DEF & ^1.03 Firewall exponent.' },
+  { id: 'gilded', name: 'gilded thread', desc: '×25 Points, RP, and PP gain.' },
+  { id: 'entropy', name: 'entropy thread', desc: '×25 Synth speed and AP gain.' },
+  { id: 'byte', name: 'byte thread', desc: '×10 Compiled Bytes and R:AP gain.' },
+  { id: 'flux', name: 'flux thread', desc: '×4 Flux gained per Research contract.' },
+  { id: 'matrix', name: 'matrix thread', desc: '×3 Matrix Cores (MC) gained per board.' }
 ];
 
 export const SINGULARITY_TP_REQ = 1000;
@@ -1559,7 +1873,7 @@ export const SINGULARITY_UPGRADES = [
   {
     id: 'tachyonAmp',
     name: 'tachyon accelerator',
-    desc: '×5 Tachyon Shard & Dilated Time gain per level.',
+    desc: '×3 Tachyon Shard & Dilated Time gain per level.',
     baseCost: 2,
     costScale: 3.5,
     maxLevel: 20
@@ -1579,5 +1893,93 @@ export const SINGULARITY_UPGRADES = [
     baseCost: 10,
     costScale: 5.0,
     maxLevel: 20
+  },
+  {
+    id: 'passiveRap',
+    name: 'passive re:ascension',
+    desc: 'generates +2% of your pending R:AP per second per level.',
+    baseCost: 2,
+    costScale: 3.0,
+    maxLevel: 10
   }
+];
+
+export const IGNITION_SP_REQ = 1000;
+
+export const IGNITION_UPGRADES = [
+  {
+    id: 'eternalSingularity',
+    name: 'eternal singularity',
+    desc: 'keep Singularity, Dilation, Numerator, Loom, Matrix, Research, and Firewall unlocked after Ignition.',
+    baseCost: 1,
+    costScale: 1,
+    maxLevel: 1
+  },
+  {
+    id: 'pickaxeForge',
+    name: 'stellar pickaxe',
+    desc: '×3 Pickaxe Power per level. crack the rare blocks way faster.',
+    baseCost: 2,
+    costScale: 3.0,
+    maxLevel: 15
+  },
+  {
+    id: 'deepShaft',
+    name: 'deep shaft',
+    desc: 'boosts rare colored ore spawn odds and ore yield per level.',
+    baseCost: 4,
+    costScale: 3.5,
+    maxLevel: 10
+  },
+  {
+    id: 'scAmplifier',
+    name: 'stellar resonance',
+    desc: '×3 Stellar Cores (SC) gained on Ignition per level.',
+    baseCost: 10,
+    costScale: 4.5,
+    maxLevel: 20
+  },
+  {
+    id: 'passiveTp',
+    name: 'passive transcendence',
+    desc: 'generates +2% of your pending TP per second per level.',
+    baseCost: 2,
+    costScale: 3.0,
+    maxLevel: 10
+  }
+];
+
+export const QUARRY_ORES = [
+  { id: 'iron', name: 'iron', color: '#a8a29e', baseHp: 15, yield: 3, weight: 52, boostDesc: 'used for Pickaxe Power upgrades.' },
+  { id: 'cobalt', name: 'cobalt', color: '#4fc3f7', baseHp: 120, yield: 3, weight: 26, boostDesc: 'multiplies Points.' },
+  { id: 'crimsonite', name: 'crimsonite', color: '#ff5c77', baseHp: 2500, yield: 3, weight: 13, boostDesc: 'multiplies TP & SP gain.' },
+  { id: 'aether', name: 'aether', color: '#d86aff', baseHp: 60000, yield: 3, weight: 6, boostDesc: 'multiplies Dilated Time & Numerator EP.' },
+  { id: 'solarium', name: 'solarium', color: '#ffd166', baseHp: 2500000, yield: 3, weight: 3, boostDesc: 'adds global exponent & boosts SC gain.' },
+  { id: 'prismite', name: 'prismite', color: '#00ffd5', baseHp: 1e8, yield: 2, weight: 4, minDepth: 50, boostDesc: 'spawns at depth 50+; currency for Crystallize.' }
+];
+
+export const QUARRY_UPGRADES = [
+  { id: 'pickPower', name: 'sharper pickaxe', ore: 'iron', desc: '+5 base Pickaxe Power & ×1.45 damage per level.', baseCost: 10, costScale: 2.4, maxLevel: 30 },
+  { id: 'cleave', name: 'shockwave swing', ore: 'cobalt', desc: 'mining a block also damages +1 adjacent block (up to 4).', baseCost: 15, costScale: 3.5, maxLevel: 4 },
+  { id: 'autoDrill', name: 'auto-drill', ore: 'crimsonite', desc: 'passively mines random blocks faster per level.', baseCost: 12, costScale: 3.0, maxLevel: 10 },
+  { id: 'oreFortune', name: 'ore fortune', ore: 'aether', desc: '×2 ore dropped from every broken block.', baseCost: 10, costScale: 3.2, maxLevel: 15 },
+  { id: 'solariumExp', name: 'solar core', ore: 'solarium', desc: '+0.04 global exponent to Points & SC gain per level.', baseCost: 8, costScale: 3.5, maxLevel: 15 }
+];
+
+export const CRYSTALLIZE_PRISMITE_REQ = 100;
+
+export const CRYSTALLIZE_UPGRADES = [
+  { id: 'eternalQuarry', name: 'eternal quarry', desc: 'keep Quarry, Ignition, Singularity, and lower mechanics unlocked after Crystallizing.', baseCost: 1, costScale: 1, maxLevel: 1 },
+  { id: 'passiveSp', name: 'passive singularity', desc: 'generates +2% of your pending SP per second per level.', baseCost: 2, costScale: 3.5, maxLevel: 10 },
+  { id: 'gardenSpeed', name: 'crystal fertilizer', desc: '×2 Crystal Garden growth & mutation speed per level.', baseCost: 3, costScale: 3.0, maxLevel: 15 },
+  { id: 'cpAmplifier', name: 'prismatic resonance', desc: '×3 Crystallized Seeds (CS) gained on Crystallize per level.', baseCost: 5, costScale: 4.0, maxLevel: 20 }
+];
+
+export const CRYSTAL_SPECIES = [
+  { id: 'quartz', name: 'quartz', color: '#e2e8f0', growSec: 15, starter: true, parents: null, desc: '+150% Points & Pickaxe Power per mature plot.' },
+  { id: 'amethyst', name: 'amethyst', color: '#c084fc', growSec: 25, starter: true, parents: null, desc: '+120% Ore yield & SC gain per mature plot.' },
+  { id: 'emerald', name: 'emerald', color: '#4ade80', growSec: 35, starter: false, parents: ['quartz', 'amethyst'], desc: '+150% TP & SP gain per mature plot.' },
+  { id: 'ruby', name: 'ruby', color: '#fb7185', growSec: 45, starter: false, parents: ['amethyst', 'emerald'], desc: '+0.008 global exponent per mature plot.' },
+  { id: 'sapphire', name: 'sapphire', color: '#38bdf8', growSec: 45, starter: false, parents: ['quartz', 'emerald'], desc: '+150% Dilated Time & Numerator EP per mature plot.' },
+  { id: 'prism', name: 'prism', color: '#00ffd5', growSec: 60, starter: false, parents: ['ruby', 'sapphire'], desc: '+80% Prismite & CS gain per mature plot.' }
 ];

@@ -19,7 +19,12 @@ import {
   tickSynths,
   getFirewallEverMax,
   tickPassivePP,
-  tickSingularity
+  tickPassiveAP,
+  tickPassiveRAP,
+  tickPassiveTP,
+  tickPassiveSP,
+  tickSingularity,
+  tickGarden
 } from './engine.js';
 import { formatNum } from './format.js';
 import { loadState, saveState } from './save.js';
@@ -39,6 +44,10 @@ import { initResearch } from './ui/research.js';
 import { initMatrix } from './ui/matrix.js';
 import { initTranscendence } from './ui/transcendence.js';
 import { initSingularity } from './ui/singularity.js';
+import { initNumerator } from './ui/numerator.js';
+import { initGuide } from './ui/guide.js';
+import { initFusion } from './ui/fusion.js';
+import { initCrystallize } from './ui/crystallize.js';
 
 let state = loadState();
 let isRolling = false;
@@ -61,12 +70,18 @@ const el = {
   tpDisplay: document.getElementById('tp-display'),
   spHeaderWrap: document.getElementById('sp-header-wrap'),
   spDisplay: document.getElementById('sp-display'),
+  scHeaderWrap: document.getElementById('sc-header-wrap'),
+  scDisplay: document.getElementById('sc-display'),
+  cpHeaderWrap: document.getElementById('cp-header-wrap'),
+  cpDisplay: document.getElementById('cp-display'),
   activeTrialBanner: document.getElementById('active-trial-banner'),
   prestigeTabBtn: document.getElementById('prestige-tab-btn'),
   ascensionTabBtn: document.getElementById('ascension-tab-btn'),
   reascensionTabBtn: document.getElementById('reascension-tab-btn'),
   transcendenceTabBtn: document.getElementById('transcendence-tab-btn'),
   singularityTabBtn: document.getElementById('singularity-tab-btn'),
+  ignitionTabBtn: document.getElementById('ignition-tab-btn'),
+  crystallizeTabBtn: document.getElementById('crystallize-tab-btn'),
   mutatorStageBtn: document.getElementById('mutator-stage-btn'),
   synthStageBtn: document.getElementById('synth-stage-btn'),
   trialsStageBtn: document.getElementById('trials-stage-btn'),
@@ -75,7 +90,10 @@ const el = {
   researchStageBtn: document.getElementById('research-stage-btn'),
   matrixStageBtn: document.getElementById('matrix-stage-btn'),
   loomStageBtn: document.getElementById('loom-stage-btn'),
+  numeratorStageBtn: document.getElementById('numerator-stage-btn'),
   singularityStageBtn: document.getElementById('singularity-stage-btn'),
+  fusionStageBtn: document.getElementById('fusion-stage-btn'),
+  gardenStageBtn: document.getElementById('garden-stage-btn'),
   mutatorUpgSubtabBtn: document.getElementById('mutator-upg-subtab-btn'),
   autoUpgSubtabBtn: document.getElementById('auto-upg-subtab-btn'),
   sfxBtn: document.getElementById('sfx-btn'),
@@ -106,7 +124,10 @@ const el = {
   stageResearch: document.getElementById('stage-research'),
   stageMatrix: document.getElementById('stage-matrix'),
   stageLoom: document.getElementById('stage-loom'),
+  stageNumerator: document.getElementById('stage-numerator'),
   stageSingularity: document.getElementById('stage-singularity'),
+  stageFusion: document.getElementById('stage-fusion'),
+  stageGarden: document.getElementById('stage-garden'),
 };
 
 function getSlotElements() {
@@ -211,12 +232,26 @@ function renderHeader() {
   el.tpDisplay.textContent = formatNum(state.transcendencePoints || 0);
   el.transcendenceTabBtn.classList.toggle('hidden', !(state.architectDefeated || hasTp));
   el.loomStageBtn.classList.toggle('hidden', (state.totalTranscendences || 0) <= 0);
+  el.numeratorStageBtn.classList.toggle('hidden', (state.totalSingularities || 0) <= 0);
 
   const hasSp = (state.totalSingularities || 0) > 0 || D(state.singularityPoints || 0).gt(0);
   el.spHeaderWrap.classList.toggle('hidden', !hasSp);
   el.spDisplay.textContent = formatNum(state.singularityPoints || 0);
   el.singularityTabBtn.classList.toggle('hidden', !(hasTp || hasSp));
   el.singularityStageBtn.classList.toggle('hidden', (state.totalSingularities || 0) <= 0);
+
+  const hasSc = (state.totalIgnitions || 0) > 0 || D(state.stellarCores || 0).gt(0);
+  el.scHeaderWrap.classList.toggle('hidden', !hasSc);
+  el.scDisplay.textContent = formatNum(state.stellarCores || 0);
+  el.ignitionTabBtn.classList.toggle('hidden', !(hasSp || hasSc));
+  el.fusionStageBtn.classList.toggle('hidden', (state.totalIgnitions || 0) <= 0);
+
+  const hasCp = (state.totalCrystallizations || 0) > 0 || D(state.crystalPoints || 0).gt(0);
+  const hasPrismite = D(state.ores?.prismite || 0).gt(0);
+  el.cpHeaderWrap.classList.toggle('hidden', !hasCp);
+  el.cpDisplay.textContent = formatNum(state.crystalPoints || 0);
+  el.crystallizeTabBtn.classList.toggle('hidden', !(hasPrismite || hasCp));
+  el.gardenStageBtn.classList.toggle('hidden', (state.totalCrystallizations || 0) <= 0);
 
   if (state.activeTrial) {
     const t = TRIALS.find((x) => x.id === state.activeTrial);
@@ -285,6 +320,8 @@ function refreshAffordability() {
   reAscensionUI.refresh();
   transcendenceUI.refresh();
   singularityUI.refresh();
+  fusionUI.refresh();
+  crystallizeUI.refresh();
 }
 
 function renderAll() {
@@ -309,7 +346,11 @@ function renderAll() {
   researchUI.render();
   matrixUI.render();
   transcendenceUI.render();
+  numeratorUI.render();
   singularityUI.render();
+  fusionUI.render();
+  crystallizeUI.render();
+  guideUI.render();
 }
 
 function executeRoll() {
@@ -439,9 +480,43 @@ function tickLoop() {
     }
   }
 
+  if ((state.transcendenceUpgrades?.passiveAp || 0) > 0) {
+    if (tickPassiveAP(state, dtSec).gt(0)) {
+      el.apDisplay.textContent = formatNum(state.ascensionPoints);
+    }
+  }
+
+  if ((state.singularityUpgrades?.passiveRap || 0) > 0) {
+    if (tickPassiveRAP(state, dtSec).gt(0)) {
+      el.rapDisplay.textContent = formatNum(state.reAscensionPoints);
+    }
+  }
+
+  if ((state.ignitionUpgrades?.passiveTp || 0) > 0) {
+    if (tickPassiveTP(state, dtSec).gt(0)) {
+      el.tpDisplay.textContent = formatNum(state.transcendencePoints);
+    }
+  }
+
+  if ((state.crystallizeUpgrades?.passiveSp || 0) > 0) {
+    if (tickPassiveSP(state, dtSec).gt(0)) {
+      el.spDisplay.textContent = formatNum(state.singularityPoints);
+    }
+  }
+
   if ((state.totalSingularities || 0) > 0) {
     tickSingularity(state, dtSec);
     singularityUI.updateDilationInPlace();
+  }
+
+  if ((state.totalIgnitions || 0) > 0) {
+    fusionUI.tick(now);
+  }
+
+  if ((state.totalCrystallizations || 0) > 0) {
+    if (tickGarden(state, dtSec) && !el.stageGarden.classList.contains('hidden')) {
+      crystallizeUI.renderGarden();
+    }
   }
 
 
@@ -518,7 +593,11 @@ const firewallUI = initFirewall(ctx);
 const researchUI = initResearch(ctx);
 const matrixUI = initMatrix(ctx);
 const transcendenceUI = initTranscendence(ctx);
+const numeratorUI = initNumerator(ctx);
 const singularityUI = initSingularity(ctx);
+const fusionUI = initFusion(ctx);
+const crystallizeUI = initCrystallize(ctx);
+const guideUI = initGuide(ctx);
 initDebug(ctx);
 
 el.rollBtn.addEventListener('click', executeRoll);
@@ -566,7 +645,10 @@ document.querySelectorAll('.stage-tab-btn').forEach((btn) => {
     el.stageResearch.classList.toggle('hidden', target !== 'research');
     el.stageMatrix.classList.toggle('hidden', target !== 'matrix');
     el.stageLoom.classList.toggle('hidden', target !== 'loom');
+    el.stageNumerator.classList.toggle('hidden', target !== 'numerator');
     el.stageSingularity.classList.toggle('hidden', target !== 'singularity');
+    el.stageFusion.classList.toggle('hidden', target !== 'fusion');
+    el.stageGarden.classList.toggle('hidden', target !== 'garden');
     if (target === 'viewer') viewerUI.renderLists();
     if (target === 'mutator') mechanicsUI.renderMutator();
     if (target === 'synth') mechanicsUI.updateSynthsInPlace();
@@ -576,7 +658,10 @@ document.querySelectorAll('.stage-tab-btn').forEach((btn) => {
     if (target === 'research') researchUI.render();
     if (target === 'matrix') matrixUI.render();
     if (target === 'loom') transcendenceUI.renderLoom();
+    if (target === 'numerator') numeratorUI.render();
     if (target === 'singularity') singularityUI.render();
+    if (target === 'fusion') fusionUI.render();
+    if (target === 'garden') crystallizeUI.renderGarden();
   });
 });
 

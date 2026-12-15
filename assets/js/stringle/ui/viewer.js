@@ -11,9 +11,33 @@ export function initViewer(ctx) {
   const overallListEl = document.getElementById('viewer-overall-list');
   const detailEl = document.getElementById('viewer-detail');
 
+  function getRarityScore(snap) {
+    if (typeof snap.rarityScore === 'number') return snap.rarityScore;
+    let score = 0;
+    for (const m of (snap.matches || [])) {
+      const rank = RARITY_RANK[m.rarity] || 1;
+      score += Math.pow(10, rank - 1);
+    }
+    return score;
+  }
+
+  function getTopRarity(snap) {
+    let best = 'common';
+    let bestRank = 0;
+    for (const m of (snap.matches || [])) {
+      const r = RARITY_RANK[m.rarity] || 1;
+      if (r > bestRank) {
+        bestRank = r;
+        best = m.rarity;
+      }
+    }
+    return bestRank > 0 ? best : null;
+  }
+
   function insertTopFive(list, snapshot) {
+    snapshot.rarityScore = getRarityScore(snapshot);
     list.push(snapshot);
-    list.sort((a, b) => D(b.pts).cmp(D(a.pts)));
+    list.sort((a, b) => (getRarityScore(b) - getRarityScore(a)) || D(b.pts).cmp(D(a.pts)));
     if (list.length > 5) list.length = 5;
     return list.includes(snapshot);
   }
@@ -48,6 +72,7 @@ export function initViewer(ctx) {
       <div class="viewer-attrs">
         <span>len: ${snap.length}</span>
         <span>[None]s: ${snap.noneCount}</span>
+        <span>rarity score: ${formatNum(getRarityScore(snap))}</span>
         <span>multi at roll: ${formatMult(snap.mult || 1)}x</span>
         <span>time: ${timeStr}</span>
       </div>
@@ -64,11 +89,12 @@ export function initViewer(ctx) {
 
     list.forEach((snap, idx) => {
       const btn = document.createElement('button');
-      btn.className = 'viewer-item';
+      const topRar = getTopRarity(snap);
+      btn.className = `viewer-item${topRar ? ` rarity-${topRar}` : ''}`;
       if (selectedSnapshot === snap) btn.classList.add('selected');
       btn.innerHTML = `
         <span class="viewer-item-str">#${idx + 1} ${snap.str}</span>
-        <span class="viewer-item-pts">+${formatNum(snap.pts)}</span>
+        <span class="viewer-item-pts">R: ${formatNum(getRarityScore(snap))}</span>
       `;
       btn.addEventListener('click', () => {
         selectedSnapshot = snap;

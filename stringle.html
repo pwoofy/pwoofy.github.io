@@ -6,7 +6,7 @@ permalink: /stringle/
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>stringle</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,15 +41,23 @@ permalink: /stringle/
         </span>
         <span id="rap-header-wrap" class="hidden">
           <span class="sep">|</span>
-          <span>R:AP: <strong id="rap-display" class="rap-text">0</strong></span>
+          <span class="rap-text">R:AP: <strong id="rap-display" class="rap-text">0</strong></span>
         </span>
         <span id="tp-header-wrap" class="hidden">
           <span class="sep">|</span>
-          <span>TP: <strong id="tp-display" class="tp-text">0</strong></span>
+          <span class="tp-text">TP: <strong id="tp-display" class="tp-text">0</strong></span>
         </span>
         <span id="sp-header-wrap" class="hidden">
           <span class="sep">|</span>
-          <span>SP: <strong id="sp-display" class="sp-text">0</strong></span>
+          <span class="sp-text">SP: <strong id="sp-display" class="sp-text">0</strong></span>
+        </span>
+        <span id="sc-header-wrap" class="hidden">
+          <span class="sep">|</span>
+          <span class="sc-text">SC: <strong id="sc-display" class="sc-text">0</strong></span>
+        </span>
+        <span id="cp-header-wrap" class="hidden">
+          <span class="sep">|</span>
+          <span class="cp-text">CS: <strong id="cp-display" class="cp-text">0</strong></span>
         </span>
       </div>
       <div id="active-trial-banner" class="trial-banner hidden"></div>
@@ -72,7 +80,10 @@ permalink: /stringle/
       <button id="research-stage-btn" class="stage-tab-btn hidden" data-stage="research">research</button>
       <button id="matrix-stage-btn" class="stage-tab-btn hidden" data-stage="matrix">matrix</button>
       <button id="loom-stage-btn" class="stage-tab-btn hidden" data-stage="loom">loom</button>
+      <button id="numerator-stage-btn" class="stage-tab-btn hidden" data-stage="numerator">numerator</button>
       <button id="singularity-stage-btn" class="stage-tab-btn hidden" data-stage="singularity">dilation</button>
+      <button id="fusion-stage-btn" class="stage-tab-btn hidden" data-stage="fusion">quarry</button>
+      <button id="garden-stage-btn" class="stage-tab-btn hidden" data-stage="garden">garden</button>
     </div>
 
     <section id="stage-roll" class="roll-box">
@@ -187,11 +198,13 @@ permalink: /stringle/
     
         <section id="stage-firewall" class="roll-box hidden">
       <div class="fw-top">
-        <span>the firewall // FP: <strong id="fw-fp-display" class="fw-text">0</strong> <span class="dim">(CB/R:AP <strong id="fw-synergy-display" class="fw-text">×1.00</strong>)</span></span>
+        <span>the firewall // FP: <strong id="fw-fp-display" class="fw-text">0</strong> <span class="dim">(CB/R:AP <strong id="fw-synergy-display" class="fw-text">×1.00</strong>)</span> <button id="fw-world-toggle" class="mini-btn hidden">world 1: firewall [switch]</button></span>
         <div class="fw-stage-nav">
           <button id="fw-prev-stage" class="mini-btn">&lt;</button>
           <span id="fw-stage-label">stage 1 / 1</span>
           <button id="fw-next-stage" class="mini-btn">&gt;</button>
+          <input id="fw-stage-jump" type="number" min="1" placeholder="stg" style="width:54px;background:#141111;color:#f8e6e6;border:1px solid #443c3c;font-family:inherit;font-size:0.75rem;padding:2px 4px;">
+          <button id="fw-stage-jump-btn" class="mini-btn" style="margin-left:0;">go</button>
         </div>
       </div>
 
@@ -322,6 +335,40 @@ permalink: /stringle/
       <div id="loom-threads-list" class="trials-grid"></div>
     </section>
 
+    <section id="stage-numerator" class="roll-box hidden">
+      <div class="fw-top">
+        <span>the numerator (0 - 1,000,000) // EP: <strong id="num-ep-display" class="tp-text">0</strong></span>
+        <span id="num-boost-display" class="dim">TP &amp; TS ×1.00</span>
+      </div>
+
+      <div class="sub-tabs" style="margin-bottom: 12px;">
+        <button class="fw-subtab-btn num-subtab-btn active" data-num-tab="workbench">workbench</button>
+        <button class="fw-subtab-btn num-subtab-btn" data-num-tab="shop">EP shop</button>
+      </div>
+
+      <div id="num-tab-workbench">
+        <div class="mutator-top">
+          <span id="num-steps-display" class="tp-text">ops left: 3/3 (chain: 0)</span>
+          <span id="num-best-display" class="dim">best: --</span>
+        </div>
+        <div class="fw-terminal" style="margin-bottom:10px;">
+          <div id="num-number-view" class="fw-strike-str tp-text" style="font-size:1.6rem;">-------</div>
+        </div>
+        <div id="num-op-hand" class="mutator-controls" style="margin-bottom:10px;"></div>
+        <div class="roll-actions">
+          <button id="num-roll-btn" class="btn tp-btn primary">new seed</button>
+          <button id="num-claim-btn" class="btn tp-btn" disabled>cash out (+0 EP)</button>
+        </div>
+        <div id="num-matches-list" class="matches-list" style="max-height:150px;overflow-y:auto;margin-top:8px;">
+          <div class="dim">live RNGdle badge preview shows up here.</div>
+        </div>
+      </div>
+
+      <div id="num-tab-shop" class="hidden">
+        <div id="num-upgrades-list" class="fw-upgrades-grid"></div>
+      </div>
+    </section>
+
     <section id="stage-singularity" class="roll-box hidden">
       <div class="fw-top">
         <span>time dilation // tachyon shards: <strong id="sing-ts-display" class="sp-text">0</strong></span>
@@ -333,6 +380,49 @@ permalink: /stringle/
           <button id="sing-dilate-btn" class="btn sp-btn">dilate reality</button>
         </div>
         <div id="sing-dilate-status" class="dim" style="font-size:0.8rem;margin-top:6px;">enter Dilation to compress multipliers (^0.55) and earn Tachyon Shards (TS) from dilated Points.</div>
+      </div>
+    </section>
+
+    <section id="stage-fusion" class="roll-box hidden">
+      <div class="fw-top">
+        <div class="fw-stage-nav">
+          <span>the quarry //</span>
+          <button id="qry-prev-depth" class="mini-btn">&lt;</button>
+          <strong id="qry-depth-label" class="sc-text">depth 1 / 1</strong>
+          <button id="qry-next-depth" class="mini-btn">&gt;</button>
+          <input id="qry-depth-jump" type="number" min="1" placeholder="dep" style="width:54px;background:#141111;color:#f8e6e6;border:1px solid #443c3c;font-family:inherit;font-size:0.75rem;padding:2px 4px;">
+          <button id="qry-depth-jump-btn" class="mini-btn" style="margin-left:0;">go</button>
+        </div>
+        <span id="qry-pick-label" class="sc-text">pickaxe power: 5</span>
+      </div>
+      <div id="qry-ore-bar" class="fus-plasma-bar" style="margin-bottom:10px;"></div>
+      <div class="roll-actions" style="margin-bottom:10px;">
+        <button id="qry-new-shaft-btn" class="btn">new shaft</button>
+        <button id="qry-regen-btn" class="btn">auto-regen: on</button>
+        <button id="qry-auto-btn" class="btn hidden">auto-drill: on</button>
+      </div>
+      <div id="qry-grid" class="qry-grid"></div>
+      <div class="fw-upg-header"><span class="dim">ore shop</span></div>
+      <div id="qry-shop-list" class="fw-upgrades-grid"></div>
+    </section>
+
+    <section id="stage-garden" class="roll-box hidden">
+      <div class="fw-top">
+        <span>crystal garden // <span class="dim">tap empty tile to plant, tap crystal to harvest/clear</span></span>
+      </div>
+      <div class="sub-tabs" style="margin-bottom: 10px;">
+        <button class="fw-subtab-btn grd-subtab-btn active" data-grd-tab="plots">garden</button>
+        <button id="grd-forge-tab-btn" class="fw-subtab-btn grd-subtab-btn hidden" data-grd-tab="forge">facet forge</button>
+      </div>
+      <div id="grd-boost-bar" class="fus-plasma-bar" style="margin-bottom:10px;"></div>
+      <div id="grd-tab-plots">
+        <div id="grd-seed-bar" class="mutator-picker" style="margin-bottom:10px;"></div>
+        <div id="grd-grid" class="qry-grid" style="grid-template-columns:repeat(5, 1fr);"></div>
+      </div>
+      <div id="grd-tab-forge" class="hidden">
+        <p class="dim" style="margin-bottom:8px;">click a recent roll below to transmute it into a Cut Gem (equip up to 3, or salvage for bonus CS).</p>
+        <div id="grd-forge-picker" class="mutator-picker" style="margin-bottom:10px;"></div>
+        <div id="grd-forge-gems" class="fw-upgrades-grid"></div>
       </div>
     </section>
 
@@ -356,10 +446,13 @@ permalink: /stringle/
       <button id="reascension-tab-btn" class="tab-btn hidden" data-tab="reascension">re:ascension</button>
       <button id="transcendence-tab-btn" class="tab-btn hidden" data-tab="transcendence">transcendence</button>
       <button id="singularity-tab-btn" class="tab-btn hidden" data-tab="singularity">singularity</button>
+      <button id="ignition-tab-btn" class="tab-btn hidden" data-tab="ignition">ignition</button>
+      <button id="crystallize-tab-btn" class="tab-btn hidden" data-tab="crystallize">crystallize</button>
       <button class="tab-btn" data-tab="index">index [<span id="index-count">0/0</span>]</button>
       <button class="tab-btn" data-tab="milestones">milestones [<span id="milestone-count">0/0</span>]</button>
       <button class="tab-btn" data-tab="stats">stats</button>
       <button class="tab-btn" data-tab="about">about</button>
+      <button class="tab-btn" data-tab="guide">guide</button>
       <button class="tab-btn" data-tab="system">save</button>
     </nav>
 
@@ -509,6 +602,38 @@ permalink: /stringle/
       <div id="singularity-upgrades-list"></div>
     </section>
 
+    <section id="tab-ignition" class="tab-content">
+      <div class="ignition-box">
+        <div class="rebirth-info">
+          <div class="ignition-title">stellar ignition</div>
+          <p class="dim">ignites Singularity and all lower layers into <strong>Stellar Cores (SC)</strong>, unlocking <strong>The Quarry</strong> (colored ore mining minigame). requires <strong>1,000 SP</strong>.</p>
+          <div class="rebirth-preview">
+            pending gain: <strong id="pending-sc" class="sc-text">0 SC</strong>
+            <span id="sc-req-status" class="dim"></span>
+          </div>
+        </div>
+        <button id="ignition-btn" class="btn sc-btn" disabled>ignite</button>
+      </div>
+      <div class="buy-max-bar"><button id="buy-max-sc-btn" class="mini-btn">buy max SC upgrades</button></div>
+      <div id="ignition-upgrades-list"></div>
+    </section>
+
+    <section id="tab-crystallize" class="tab-content">
+      <div class="crystallize-box">
+        <div class="rebirth-info">
+          <div class="crystallize-title">crystallize reset</div>
+          <p class="dim">crystallizes Ignition, Quarry, and all lower layers into <strong>Crystallized Seeds (CS)</strong>, unlocking the <strong>Crystal Garden</strong>. requires <strong>100 Prismite</strong> (Depth 50+).</p>
+          <div class="rebirth-preview">
+            pending gain: <strong id="pending-cp" class="cp-text">0 CS</strong>
+            <span id="cp-req-status" class="dim"></span>
+          </div>
+        </div>
+        <button id="crystallize-btn" class="btn cp-btn" disabled>crystallize</button>
+      </div>
+      <div class="buy-max-bar"><button id="buy-max-cp-btn" class="mini-btn">buy max CS upgrades</button></div>
+      <div id="crystallize-upgrades-list"></div>
+    </section>
+
     <section id="tab-index" class="tab-content">
       <div class="index-toolbar">
         <input id="rule-search-input" type="text" placeholder="search rules or rarity...">
@@ -585,6 +710,13 @@ permalink: /stringle/
       </div>
     </section>
 
+    <section id="tab-guide" class="tab-content">
+      <div class="guide-layout">
+        <div id="guide-sidebar" class="guide-sidebar"></div>
+        <div id="guide-content" class="guide-content about-box"></div>
+      </div>
+    </section>
+
     <section id="tab-system" class="tab-content">
       <div class="save-box">
         <p class="dim">auto-saves to localStorage every 15s and after each roll.</p>
@@ -598,7 +730,7 @@ permalink: /stringle/
       </div>
     </section>
 
-    <footer class="game-footer dim">stringle v1.15</footer>
+    <footer class="game-footer dim">stringle v1.34</footer>
   </div>
 
     <div id="debug-panel" class="debug-panel hidden">
@@ -684,7 +816,18 @@ permalink: /stringle/
         <button class="mini-btn" data-debug-tp="10">+10 TP</button>
         <button class="mini-btn" data-debug-tp="1000">+1k TP</button>
         <button class="mini-btn" data-debug-sp="10">+10 SP</button>
+        <button class="mini-btn" data-debug-sp="1000">+1k SP</button>
         <button class="mini-btn" data-debug-dt="1000">+1k DT</button>
+      </div>
+    </div>
+    <div class="debug-group">
+      <span class="debug-label sc-text">ignition &amp; quarry</span>
+      <div class="debug-btns">
+        <button class="mini-btn" data-debug-sc="10">+10 SC</button>
+        <button class="mini-btn" data-debug-sc="1000">+1k SC</button>
+        <button class="mini-btn" data-debug-ores="1000">+1k all ores</button>
+        <button class="mini-btn" data-debug-cp="10">+10 CS</button>
+        <button class="mini-btn" data-debug-cp="1000">+1k CS</button>
       </div>
     </div>
     <div class="debug-group">

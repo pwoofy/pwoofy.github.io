@@ -219,6 +219,11 @@ export function initShop(ctx) {
       if (r.requiresRebirth && state.totalRebirths <= 0) return false;
       if (r.requiresPrestige && state.totalPrestiges <= 0) return false;
       if (r.requiresAscension && (state.ascensionUpgrades.ascendedRules || 0) <= 0) return false;
+      if (r.requiresReAscension && (state.totalReAscensions || 0) <= 0) return false;
+      if (r.requiresTranscendence && (state.totalTranscendences || 0) <= 0) return false;
+      if (r.requiresSingularity && (state.totalSingularities || 0) <= 0) return false;
+      if (r.requiresIgnition && (state.totalIgnitions || 0) <= 0) return false;
+      if (r.requiresCrystallize && (state.totalCrystallizations || 0) <= 0) return false;
       return true;
     });
 
@@ -232,13 +237,28 @@ export function initShop(ctx) {
       const rpCost = rule.rpCost || 0;
       const ppCost = rule.ppCost || 0;
       const apCost = rule.apCost || 0;
+      const rapCost = rule.rapCost || 0;
+      const tpCost = rule.tpCost || 0;
+      const spCost = rule.spCost || 0;
+      const scCost = rule.scCost || 0;
+      const csCost = rule.csCost || 0;
       const canAfford =
         D(state.points).gte(ptsCost) &&
         D(state.rebirthPoints).gte(rpCost) &&
         D(state.prestigePoints).gte(ppCost) &&
-        D(state.ascensionPoints).gte(apCost);
+        D(state.ascensionPoints).gte(apCost) &&
+        D(state.reAscensionPoints || 0).gte(rapCost) &&
+        D(state.transcendencePoints || 0).gte(tpCost) &&
+        D(state.singularityPoints || 0).gte(spCost) &&
+        D(state.stellarCores || 0).gte(scCost) &&
+        D(state.crystalPoints || 0).gte(csCost);
 
       const costParts = [];
+      if (csCost > 0) costParts.push(`<span class="cp-text">${formatNum(csCost)} CS</span>`);
+      if (scCost > 0) costParts.push(`<span class="sc-text">${formatNum(scCost)} SC</span>`);
+      if (spCost > 0) costParts.push(`<span class="sp-text">${formatNum(spCost)} SP</span>`);
+      if (tpCost > 0) costParts.push(`<span class="tp-text">${formatNum(tpCost)} TP</span>`);
+      if (rapCost > 0) costParts.push(`<span class="rap-text">${formatNum(rapCost)} R:AP</span>`);
       if (apCost > 0) costParts.push(`<span class="ap-text">${formatNum(apCost)} AP</span>`);
       if (ppCost > 0) costParts.push(`<span class="pp-text">${formatNum(ppCost)} PP</span>`);
       if (rpCost > 0) costParts.push(`<span class="rp-text">${formatNum(rpCost)} RP</span>`);
@@ -258,11 +278,22 @@ export function initShop(ctx) {
       `;
 
       row.querySelector('.buy-btn').addEventListener('click', () => {
-        if (D(state.points).lt(ptsCost) || D(state.rebirthPoints).lt(rpCost) || D(state.prestigePoints).lt(ppCost) || D(state.ascensionPoints).lt(apCost)) return;
+        if (
+          D(state.points).lt(ptsCost) || D(state.rebirthPoints).lt(rpCost) ||
+          D(state.prestigePoints).lt(ppCost) || D(state.ascensionPoints).lt(apCost) ||
+          D(state.reAscensionPoints || 0).lt(rapCost) || D(state.transcendencePoints || 0).lt(tpCost) ||
+          D(state.singularityPoints || 0).lt(spCost) || D(state.stellarCores || 0).lt(scCost) ||
+          D(state.crystalPoints || 0).lt(csCost)
+        ) return;
         state.points = D(state.points).sub(ptsCost);
         state.rebirthPoints = D(state.rebirthPoints).sub(rpCost);
         state.prestigePoints = D(state.prestigePoints).sub(ppCost);
         state.ascensionPoints = D(state.ascensionPoints).sub(apCost);
+        if (rapCost > 0) state.reAscensionPoints = D(state.reAscensionPoints).sub(rapCost);
+        if (tpCost > 0) state.transcendencePoints = D(state.transcendencePoints).sub(tpCost);
+        if (spCost > 0) state.singularityPoints = D(state.singularityPoints).sub(spCost);
+        if (scCost > 0) state.stellarCores = D(state.stellarCores).sub(scCost);
+        if (csCost > 0) state.crystalPoints = D(state.crystalPoints).sub(csCost);
         state.unlockedRules.push(rule.id);
         saveState(state);
         ctx.renderAll();
@@ -302,7 +333,12 @@ export function initShop(ctx) {
         D(state.points).lt(rule.cost || 0) ||
         D(state.rebirthPoints).lt(rule.rpCost || 0) ||
         D(state.prestigePoints).lt(rule.ppCost || 0) ||
-        D(state.ascensionPoints).lt(rule.apCost || 0);
+        D(state.ascensionPoints).lt(rule.apCost || 0) ||
+        D(state.reAscensionPoints || 0).lt(rule.rapCost || 0) ||
+        D(state.transcendencePoints || 0).lt(rule.tpCost || 0) ||
+        D(state.singularityPoints || 0).lt(rule.spCost || 0) ||
+        D(state.stellarCores || 0).lt(rule.scCost || 0) ||
+        D(state.crystalPoints || 0).lt(rule.csCost || 0);
     });
   }
 

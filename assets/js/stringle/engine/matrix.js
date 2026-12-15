@@ -30,7 +30,7 @@ export function getRuleOverdriveMult(ruleId, state) {
 export function getMatrixMcMult(state) {
   return D(1.5).pow(state.matrixUpgrades?.mcAmp || 0)
     .mul(getCosmicScaleMult(state))
-    .mul(hasLoomThread(state, 'matrix') ? 8 : 1);
+    .mul(hasLoomThread(state, 'matrix') ? 3 : 1);
 }
 
 function randomRawChar() {

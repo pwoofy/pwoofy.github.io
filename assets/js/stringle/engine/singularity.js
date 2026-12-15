@@ -1,5 +1,8 @@
 import { D } from '../bignum.js';
 import { SINGULARITY_TP_REQ, SINGULARITY_UPGRADES } from '../data.js';
+import { getEpBoost, getEpSpBoost } from './numerator.js';
+import { getPlasmaDtEpMult, getPlasmaTpSpMult } from './fusion.js';
+import { getPendingRAP } from './resets.js';
 import { performTranscendence } from './transcendence.js';
 
 export function getSingularityUpgradeCost(upgradeId, level) {
@@ -9,8 +12,10 @@ export function getSingularityUpgradeCost(upgradeId, level) {
 }
 
 export function getTachyonMult(state) {
-  return D(5).pow(state.singularityUpgrades?.tachyonAmp || 0)
-    .mul(1 + (state.totalSingularities || 0) * 0.5);
+  return D(3).pow(state.singularityUpgrades?.tachyonAmp || 0)
+    .mul(1 + (state.totalSingularities || 0) * 0.5)
+    .mul(getEpBoost(state))
+    .mul(getPlasmaDtEpMult(state));
 }
 
 export function getDilatedTimePerSec(state) {
@@ -22,8 +27,9 @@ export function getDilatedTimePerSec(state) {
 export function getDilatedTimeExp(state) {
   const dt = D(state.dilatedTime || 0);
   if (dt.lte(0)) return 1;
-  const scale = 0.05 + (state.singularityUpgrades?.dilationPower || 0) * 0.08;
-  return 1 + dt.add(1).log10() * scale;
+  const logDt = dt.add(1).log10();
+  const scale = 0.12 + (state.singularityUpgrades?.dilationPower || 0) * 0.05;
+  return 1 + Math.log10(1 + logDt) * scale;
 }
 
 export function getPendingTachyonShards(state) {
@@ -62,7 +68,9 @@ export function tickSingularity(state, dtSec) {
 export function getPendingSP(state) {
   const tp = D(state.transcendencePoints || 0);
   if (tp.lt(SINGULARITY_TP_REQ)) return D(0);
-  const mult = D(3).pow(state.singularityUpgrades?.spMultiplier || 0);
+  const mult = D(3).pow(state.singularityUpgrades?.spMultiplier || 0)
+    .mul(getEpSpBoost(state))
+    .mul(getPlasmaTpSpMult(state));
   const res = tp.div(SINGULARITY_TP_REQ).pow(0.4).mul(mult).floor();
   return res.lt(1) ? D(1) : res;
 }
@@ -120,4 +128,14 @@ export function buyMaxSingularityUpgrades(state) {
     bought = true;
   }
   return bought;
+}
+
+export function tickPassiveRAP(state, dtSec) {
+  const lvl = state.singularityUpgrades?.passiveRap || 0;
+  if (lvl <= 0 || dtSec <= 0) return D(0);
+  const rate = getPendingRAP(state).mul(lvl * 0.02);
+  if (rate.lte(0)) return D(0);
+  const gain = rate.mul(dtSec);
+  state.reAscensionPoints = D(state.reAscensionPoints || 0).add(gain);
+  return gain;
 }

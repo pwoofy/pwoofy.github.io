@@ -191,7 +191,8 @@ export function createDefaultState() {
       eternalLayers: 0,
       cosmicScale: 0,
       loomThreads: 0,
-      tpAmplifier: 0
+      tpAmplifier: 0,
+      passiveAp: 0
     },
     activeLoomThreads: [],
     singularityPoints: D(0),
@@ -203,8 +204,66 @@ export function createDefaultState() {
       eternalLoom: 0,
       tachyonAmp: 0,
       dilationPower: 0,
-      spMultiplier: 0
-    }
+      spMultiplier: 0,
+      passiveRap: 0
+    },
+    essencePoints: D(0),
+    numeratorRolls: 0,
+    numeratorBestNum: null,
+    numeratorBestEp: D(0),
+    numeratorAutoEnabled: false,
+    numeratorUpgrades: {
+      opSteps: 0,
+      chainAmp: 0,
+      numEpMult: 0,
+      handSize: 0,
+      spSynergy: 0
+    },
+    stellarCores: D(0),
+    totalIgnitions: 0,
+    ignitionUpgrades: {
+      eternalSingularity: 0,
+      pickaxeForge: 0,
+      deepShaft: 0,
+      scAmplifier: 0,
+      passiveTp: 0
+    },
+    quarryDepth: 1,
+    quarryMaxDepth: 1,
+    quarryAutoEnabled: true,
+    quarryAutoRegen: true,
+    ores: {
+      iron: D(0),
+      cobalt: D(0),
+      crimsonite: D(0),
+      aether: D(0),
+      solarium: D(0),
+      prismite: D(0)
+    },
+    quarryUpgrades: {
+      pickPower: 0,
+      cleave: 0,
+      autoDrill: 0,
+      oreFortune: 0,
+      solariumExp: 0
+    },
+    crystalPoints: D(0),
+    totalCrystallizations: 0,
+    crystallizeUpgrades: {
+      eternalQuarry: 0,
+      passiveSp: 0,
+      gardenSpeed: 0,
+      cpAmplifier: 0
+    },
+    unlockedCrystals: ['quartz', 'amethyst'],
+    gardenPlots: Array(25).fill(null),
+    facetGems: [],
+    firewallWorld: 1,
+    grasslandsStage: 1,
+    grasslandsMaxStage: 1,
+    grasslandsWinsOnStage: 0,
+    grasslandsPlayerHp: D(100),
+    grasslandsEnemyHp: D(50)
   };
 }
 
@@ -343,7 +402,41 @@ function mergeParsed(parsed) {
     isDilated: Boolean(parsed.isDilated),
     tachyonShards: safeDec(parsed.tachyonShards, 0),
     dilatedTime: safeDec(parsed.dilatedTime, 0),
-    singularityUpgrades: { ...def.singularityUpgrades, ...(parsed.singularityUpgrades || {}) }
+    singularityUpgrades: { ...def.singularityUpgrades, ...(parsed.singularityUpgrades || {}) },
+    essencePoints: safeDec(parsed.essencePoints, 0),
+    numeratorRolls: safeInt(parsed.numeratorRolls, 0),
+    numeratorBestNum: typeof parsed.numeratorBestNum === 'number' ? parsed.numeratorBestNum : null,
+    numeratorBestEp: safeDec(parsed.numeratorBestEp, 0),
+    numeratorAutoEnabled: Boolean(parsed.numeratorAutoEnabled),
+    numeratorUpgrades: { ...def.numeratorUpgrades, ...(parsed.numeratorUpgrades || {}) },
+    stellarCores: safeDec(parsed.stellarCores, 0),
+    totalIgnitions: safeInt(parsed.totalIgnitions, 0),
+    ignitionUpgrades: { ...def.ignitionUpgrades, ...(parsed.ignitionUpgrades || {}) },
+    quarryDepth: Math.max(1, safeInt(parsed.quarryDepth, 1)),
+    quarryMaxDepth: Math.max(1, safeInt(parsed.quarryMaxDepth, safeInt(parsed.quarryDepth, 1))),
+    quarryAutoEnabled: typeof parsed.quarryAutoEnabled === 'boolean' ? parsed.quarryAutoEnabled : true,
+    quarryAutoRegen: typeof parsed.quarryAutoRegen === 'boolean' ? parsed.quarryAutoRegen : true,
+    ores: {
+      iron: safeDec(parsed.ores?.iron, 0),
+      cobalt: safeDec(parsed.ores?.cobalt, 0),
+      crimsonite: safeDec(parsed.ores?.crimsonite, 0),
+      aether: safeDec(parsed.ores?.aether, 0),
+      solarium: safeDec(parsed.ores?.solarium, 0),
+      prismite: safeDec(parsed.ores?.prismite, 0)
+    },
+    quarryUpgrades: { ...def.quarryUpgrades, ...(parsed.quarryUpgrades || {}) },
+    crystalPoints: safeDec(parsed.crystalPoints, 0),
+    totalCrystallizations: safeInt(parsed.totalCrystallizations, 0),
+    crystallizeUpgrades: { ...def.crystallizeUpgrades, ...(parsed.crystallizeUpgrades || {}) },
+    unlockedCrystals: Array.isArray(parsed.unlockedCrystals) ? parsed.unlockedCrystals : ['quartz', 'amethyst'],
+    gardenPlots: Array.isArray(parsed.gardenPlots) && parsed.gardenPlots.length === 25 ? parsed.gardenPlots : Array(25).fill(null),
+    facetGems: Array.isArray(parsed.facetGems) ? parsed.facetGems : [],
+    firewallWorld: parsed.firewallWorld === 2 ? 2 : 1,
+    grasslandsStage: Math.max(1, safeInt(parsed.grasslandsStage, 1)),
+    grasslandsMaxStage: Math.max(1, safeInt(parsed.grasslandsMaxStage, 1)),
+    grasslandsWinsOnStage: safeInt(parsed.grasslandsWinsOnStage, 0),
+    grasslandsPlayerHp: safeDec(parsed.grasslandsPlayerHp, 100, D(100)),
+    grasslandsEnemyHp: safeDec(parsed.grasslandsEnemyHp, 50, D(50))
   };
 }
 

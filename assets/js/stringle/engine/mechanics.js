@@ -2,6 +2,7 @@ import { D } from '../bignum.js';
 import { COMPILER_CONDITIONS, SYNTH_TIERS } from '../data.js';
 import { getFirewallSynergyMult } from './firewall.js';
 import { getFluxCbMult } from './research.js';
+import { getCosmicScaleMult, hasLoomThread } from './transcendence.js';
 
 export function getSynthCost(tierIdx, bought) {
   const t = SYNTH_TIERS[tierIdx];
@@ -15,7 +16,8 @@ export function getSynthTickCost(level) {
 export function getSynthTickMult(state) {
   const trialBonus = state.completedTrials.includes('t_no_synths') ? 4 : 1;
   const apBoost = D(10).pow(state.ascensionUpgrades.synthOverdrive || 0);
-  return D(1.25).pow(state.synthTickLevel || 0).mul(trialBonus).mul(apBoost);
+  const loomBoost = hasLoomThread(state, 'entropy') ? 25 : 1;
+  return D(1.25).pow(state.synthTickLevel || 0).mul(trialBonus).mul(apBoost).mul(loomBoost);
 }
 
 export function getSynthTierMult(state, tierIdx) {
@@ -97,6 +99,7 @@ export function generateCompilerSpec(state) {
     .mul(D(2).pow(state.reAscensionUpgrades.byteAmp || 0))
     .mul(getFirewallSynergyMult(state))
     .mul(getFluxCbMult(state))
+    .mul(hasLoomThread(state, 'byte') ? 10 : 1)
     .floor();
   return {
     ids: picked.map((p) => p.id),

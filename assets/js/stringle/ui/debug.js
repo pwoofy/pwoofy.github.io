@@ -227,6 +227,39 @@ export function initDebug(ctx) {
     });
   });
 
+  document.querySelectorAll('[data-debug-sc]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.totalIgnitions = Math.max(state.totalIgnitions || 0, 1);
+      state.stellarCores = D(state.stellarCores || 0).add(btn.dataset.debugSc);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-ores]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.totalIgnitions = Math.max(state.totalIgnitions || 0, 1);
+      const amt = D(btn.dataset.debugOres);
+      for (const k of ['iron', 'cobalt', 'crimsonite', 'aether', 'solarium', 'prismite']) {
+        state.ores[k] = D(state.ores?.[k] || 0).add(amt);
+      }
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-cp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      state.totalCrystallizations = Math.max(state.totalCrystallizations || 0, 1);
+      state.crystalPoints = D(state.crystalPoints || 0).add(btn.dataset.debugCp);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
   debugForceRollBtn.addEventListener('click', () => {
     const raw = debugStrInput.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, MAX_LENGTH);
     if (!raw || ctx.isRolling()) return;

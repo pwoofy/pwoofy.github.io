@@ -22,6 +22,7 @@ import {
 import { getFirewallRapMult, getFirewallSynergyMult } from './firewall.js';
 import { rerollCompilerSpecs, tickSynths } from './mechanics.js';
 import { getFluxCbMult } from './research.js';
+import { getCosmicScaleMult, hasLoomThread } from './transcendence.js';
 
 export function getPendingRP(state) {
   const pts = D(state.pointsThisRebirth || 0);
@@ -56,7 +57,6 @@ export function getPendingAP(state) {
   if (pts.lt(ASCENSION_POINTS_REQ) || ent.lt(ASCENSION_ENTROPY_REQ) || pp.lt(ASCENSION_PP_REQ)) {
     return D(0);
   }
-  // Balanced 3-way split: cap any runaway resource relative to the weakest of the 3
   const pLog = Math.max(0, pts.div(ASCENSION_POINTS_REQ).log10());
   const eLog = Math.max(0, ent.div(ASCENSION_ENTROPY_REQ).log10());
   const ppLog = Math.max(0, pp.div(ASCENSION_PP_REQ).log10());
@@ -81,10 +81,12 @@ export function getPendingRAP(state) {
   const cb = D(state.compiledBytes || 0);
   if (cb.lt(REASCENSION_CB_REQ)) return D(0);
   return cb.div(REASCENSION_CB_REQ)
-    .sqrt()
+    .pow(0.75)
     .mul(getFirewallSynergyMult(state))
     .mul(getFirewallRapMult(state))
     .mul(getFluxCbMult(state))
+    .mul(getCosmicScaleMult(state))
+    .mul(hasLoomThread(state, 'byte') ? 10 : 1)
     .floor();
 }
 

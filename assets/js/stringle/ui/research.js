@@ -19,6 +19,7 @@ import { saveState } from '../save.js';
 export function initResearch(ctx) {
   let inputStr = '';
   let selectedOps = [];
+  let pickerPool = [];
 
   const el = {
     fluxDisplay: document.getElementById('res-flux-display'),
@@ -50,20 +51,30 @@ export function initResearch(ctx) {
     el.rerollBtn.textContent = (state.researchUpgrades?.streakShield || 0) > 0 ? 'reroll (shielded)' : 'reroll (resets streak)';
 
     el.picker.innerHTML = '';
-    const recent = state.history.slice(0, 12);
-    if (recent.length === 0) {
+    if (pickerPool.length === 0 && state.history.length > 0) {
+      pickerPool = state.history.slice(0, 12).map((h) => h.str);
+    }
+    if (pickerPool.length === 0) {
       el.picker.innerHTML = '<span class="dim">roll some strings first.</span>';
     } else {
-      for (const h of recent) {
+      for (const str of pickerPool) {
         const btn = document.createElement('button');
-        btn.className = `mut-pick-btn${inputStr === h.str ? ' active-toggle' : ''}`;
-        btn.textContent = h.str;
+        btn.className = `mut-pick-btn${inputStr === str ? ' active-toggle' : ''}`;
+        btn.textContent = str;
         btn.addEventListener('click', () => {
-          inputStr = h.str;
+          inputStr = str;
           render();
         });
         el.picker.appendChild(btn);
       }
+      const refreshBtn = document.createElement('button');
+      refreshBtn.className = 'mini-btn';
+      refreshBtn.textContent = 'refresh pool';
+      refreshBtn.addEventListener('click', () => {
+        pickerPool = state.history.slice(0, 12).map((h) => h.str);
+        render();
+      });
+      el.picker.appendChild(refreshBtn);
     }
 
     el.slots.innerHTML = '';
@@ -122,6 +133,7 @@ export function initResearch(ctx) {
     const reward = submitPipelineContract(state, output);
     if (reward.gt(0)) {
       inputStr = '';
+      pickerPool = state.history.slice(0, 12).map((h) => h.str);
       saveState(state);
       render();
       ctx.renderHeader();
