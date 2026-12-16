@@ -1,6 +1,7 @@
 import { D } from '../bignum.js';
 import { DEFEAT_HIM_COST, MATRIX_UPGRADES } from '../data.js';
 import {
+  autoBuySecretMatrixUpgrades,
   carveMatrixPath,
   cashOutMatrixBoard,
   evaluateCarvedSubstring,
@@ -175,6 +176,9 @@ export function initMatrix(ctx) {
     }
 
     // Upgrades (Secret "Defeat Him." twist at 100,000+ MC)
+    if (autoBuySecretMatrixUpgrades(state)) {
+      saveState(state);
+    }
     el.upgradesList.innerHTML = '';
     const defeatedBought = (state.matrixUpgrades?.defeatHim || 0) > 0;
     const secretUnlocked = defeatedBought || D(state.matrixCores || 0).gte(DEFEAT_HIM_COST);

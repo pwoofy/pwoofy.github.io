@@ -175,6 +175,27 @@ export function getMatrixBoardReward(board, state) {
   return { mc: baseScore > 0 && mc.lt(1) ? D(1) : mc, fullClear, usedCount, baseScore };
 }
 
+export function autoBuySecretMatrixUpgrades(state) {
+  if (!state.matrixUpgrades) state.matrixUpgrades = {};
+  const defeatedBought = (state.matrixUpgrades.defeatHim || 0) > 0;
+  if (!defeatedBought && D(state.matrixCores || 0).lt(100000)) return false;
+  let changed = false;
+  for (const upg of MATRIX_UPGRADES) {
+    let level = state.matrixUpgrades[upg.id] || 0;
+    while (level < upg.maxLevel) {
+      const cost = getMatrixUpgradeCost(upg.id, level);
+      const currentMc = D(state.matrixCores || 0);
+      if (currentMc.lt(cost)) break;
+      if (!defeatedBought && currentMc.sub(cost).lt(100000)) break;
+      state.matrixCores = currentMc.sub(cost);
+      level += 1;
+      state.matrixUpgrades[upg.id] = level;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 export function cashOutMatrixBoard(board, state) {
   if (!board || board.cashedOut || board.carved.length === 0) return D(0);
   const { mc, fullClear } = getMatrixBoardReward(board, state);
@@ -185,5 +206,6 @@ export function cashOutMatrixBoard(board, state) {
   if (fullClear) {
     state.matrixBoardsCleared = (state.matrixBoardsCleared || 0) + 1;
   }
+  autoBuySecretMatrixUpgrades(state);
   return mc;
 }
