@@ -27,6 +27,17 @@ export function initDebug(ctx) {
     debugPanel.classList.add('hidden');
   });
 
+  const debugTabR0 = document.getElementById('debug-tab-r0');
+  const debugTabR1 = document.getElementById('debug-tab-r1');
+  document.querySelectorAll('[data-debug-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.debugTab;
+      document.querySelectorAll('[data-debug-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      if (debugTabR0) debugTabR0.classList.toggle('hidden', target !== 'r0');
+      if (debugTabR1) debugTabR1.classList.toggle('hidden', target !== 'r1');
+    });
+  });
+
   document.querySelectorAll('[data-debug-pts]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const state = ctx.getState();
@@ -269,6 +280,81 @@ export function initDebug(ctx) {
       ctx.renderAll();
     });
   }
+
+  document.querySelectorAll('[data-debug-soul]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      if ((state.reincarnations || 0) < 1) performReincarnation(state, true);
+      state.soulPoints = D(state.soulPoints || 0).add(btn.dataset.debugSoul);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-ph]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      if ((state.reincarnations || 0) < 1) performReincarnation(state, true);
+      state.phantasm = D(state.phantasm || 0).add(btn.dataset.debugPh);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-ante]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      if ((state.reincarnations || 0) < 1) performReincarnation(state, true);
+      state.ante = (state.ante || 0) + Number(btn.dataset.debugAnte);
+      if (state.ante > (state.maxAnte || 0)) state.maxAnte = state.ante;
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-ante-set]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      if ((state.reincarnations || 0) < 1) performReincarnation(state, true);
+      state.ante = Number(btn.dataset.debugAnteSet);
+      if (state.ante > (state.maxAnte || 0)) state.maxAnte = state.ante;
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-hx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      if ((state.reincarnations || 0) < 1) performReincarnation(state, true);
+      state.helix = D(state.helix || 0).add(btn.dataset.debugHx);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-sf]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      if ((state.reincarnations || 0) < 1) performReincarnation(state, true);
+      state.generatorUnlocked = true;
+      state.starFragments = D(state.starFragments || 0).add(btn.dataset.debugSf);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-debug-nb]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const state = ctx.getState();
+      if ((state.reincarnations || 0) < 1) performReincarnation(state, true);
+      state.nebula = D(state.nebula || 0).add(btn.dataset.debugNb);
+      state.totalNebulaEarned = D(state.totalNebulaEarned || 0).add(btn.dataset.debugNb);
+      state.totalNebulas = Math.max(state.totalNebulas || 0, 1);
+      saveState(state);
+      ctx.renderAll();
+    });
+  });
 
   debugForceRollBtn.addEventListener('click', () => {
     const raw = debugStrInput.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, MAX_LENGTH);

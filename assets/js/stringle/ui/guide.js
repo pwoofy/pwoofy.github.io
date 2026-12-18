@@ -159,6 +159,40 @@ const GUIDE_SECTIONS = [
     `
   },
   {
+    id: 'reinc_1_helix',
+    title: 'helix star chart',
+    era: 1,
+    isUnlocked: (s) => (s.reincarnations || 0) >= 1 && (D(s.phantasm || 0).gte(1000) || D(s.helix || 0).gt(0) || (s.totalHelixResets || 0) > 0),
+    body: `
+      <h3>Helix (HX) &amp; The Star Chart</h3>
+      <p>Unlocks at 1,000 Phantasm. Resetting your R1 run gives Helix (HX), which you spend to forge Gene Stars and slot them into a 5×5 Star Chart. There are 4 star types: <strong>✦ Score</strong> (boosts R1 score), <strong>◈ Soul</strong> (boosts Soul gain), <strong>✧ Phantasm</strong> (boosts Phantasm gain), and <strong>☀ Nova</strong> (boosts all 4 orthogonally adjacent stars).</p>
+      <p>Let's look at an example. If you put a <strong>☀ Nova Star</strong> in the middle and surround it with Score/Phantasm stars like this:</p>
+      <div style="display:grid;grid-template-columns:repeat(3,44px);gap:4px;margin:8px 0;">
+        <div class="star-chart-cell"><span class="dim">·</span></div>
+        <div class="star-chart-cell" style="border-color:#38bdf8;color:#ff4d6d;"><span class="star-sym">✦</span></div>
+        <div class="star-chart-cell"><span class="dim">·</span></div>
+        <div class="star-chart-cell" style="border-color:#c084fc;color:#c084fc;"><span class="star-sym">✧</span></div>
+        <div class="star-chart-cell" style="border-color:#facc15;color:#4ade80;"><span class="star-sym">☀</span></div>
+        <div class="star-chart-cell" style="border-color:#38bdf8;color:#ff4d6d;"><span class="star-sym">✦</span></div>
+        <div class="star-chart-cell"><span class="dim">·</span></div>
+        <div class="star-chart-cell" style="border-color:#facc15;color:#facc15;"><span class="star-sym">◈</span></div>
+        <div class="star-chart-cell"><span class="dim">·</span></div>
+      </div>
+      <p>All 4 stars touching the center <strong>☀ Nova</strong> get multiplied by its adjacency bonus! Click any star in your inventory, then click a slot on the 5×5 chart to place it (or salvage extra stars for +3 HX each).</p>
+      <p>At <strong>100 HX</strong>, you unlock <strong>⚡ Generator Stars</strong> and the <strong>Star Forge</strong> sub-tab. Slotting Generator Stars passively produces <strong>Star Fragments (SF)</strong> every second, which you spend to promote star rarities (Common up to Mythic) and unlock geometric <strong>Constellation Patterns</strong> (like The Cross, Four Corners, The Halo, and Full Sky) that trigger huge multipliers whenever your 5×5 chart forms those shapes.</p>
+    `
+  },
+  {
+    id: 'reinc_1_nebula',
+    title: 'nebula & astral',
+    era: 1,
+    isUnlocked: (s) => (s.reincarnations || 0) >= 1 && (D(s.starFragments || 0).gte(1e8) || D(s.nebula || 0).gt(0) || (s.totalNebulas || 0) > 0),
+    body: `
+      <h3>Nebula (NB) &amp; Astral Milestones</h3>
+      <p>Unlocks at 100M Star Fragments (SF). Condensing into Nebula resets your R1 run, Helix, Star Chart, and SF for Nebula (NB). As your total NB earned grows, you automatically unlock 6 permanent Astral Milestones (keeping Constellations, Unbreakable Glass, Full AFK Auto-Restart, Passive Helix, extra Joker Slots, and ×5 Star Chart multipliers), alongside Nebula Upgrades like Cosmic Overdrive and Warp Drive.</p>
+    `
+  },
+  {
     id: 'reinc_2',
     title: 'coming soon',
     era: 2,
@@ -179,7 +213,7 @@ export function initGuide(ctx) {
 
   function render() {
     const state = ctx.getState();
-    const unlocked = GUIDE_SECTIONS.filter((sec) => sec.isUnlocked(state));
+    const unlocked = GUIDE_SECTIONS.filter((sec) => ((state.reincarnations || 0) >= 1 && (sec.era || 0) === 0) || sec.isUnlocked(state));
     const eras = [...new Set(unlocked.map((s) => s.era || 0))].sort((a, b) => a - b);
 
     if (!eras.includes(selectedEra)) selectedEra = eras[eras.length - 1] || 0;

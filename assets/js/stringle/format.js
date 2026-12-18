@@ -25,7 +25,7 @@ export function formatNum(n) {
     return `${sign}${Math.floor(abs.toNumber()).toLocaleString()}`;
   }
   const tier = Math.floor(abs.e / 3) - 4;
-  if (tier >= SUFFIXES.length) {
+  if (abs.e >= 150 || tier >= SUFFIXES.length) {
     return `${sign}${abs.m.toFixed(2)}e${abs.e}`;
   }
   const rem = abs.e - (tier + 4) * 3;

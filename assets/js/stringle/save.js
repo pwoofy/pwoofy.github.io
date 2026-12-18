@@ -30,7 +30,7 @@ export function createDefaultState() {
     synthTickLevel: 0,
     overclockCount: 0,
     overclockUntil: 0,
-    autoEnabled: false,
+    autoEnabled: true,
     instantEnabled: false,
     sfxEnabled: false,
     activeTrial: null,
@@ -271,7 +271,9 @@ export function createDefaultState() {
       phBaseMult: 0,
       phStartSoul: 0,
       phExtraRolls: 0,
-      phShopSlots: 0
+      phShopSlots: 0,
+      phJokerPack: 0,
+      phJokerPack2: 0
     },
     ante: 0,
     anteRound: 1,
@@ -285,7 +287,66 @@ export function createDefaultState() {
     bossChoices: [],
     jokerShop: [],
     ownedJokers: [],
-    slotEnchants: Array(MAX_LENGTH).fill(null)
+    slotEnchants: Array(MAX_LENGTH).fill(null),
+    maxAnte: 0,
+    helix: D(0),
+    totalHelixResets: 0,
+    helixUpgrades: {
+      helixAmp: 0,
+      starLuck: 0,
+      novaPower: 0,
+      chartPower: 0,
+      keepPhantasm: 0,
+      hxJokerPack: 0,
+      hxJokerPack2: 0
+    },
+    starChart: Array(25).fill(null),
+    starInventory: [],
+    starFragments: D(0),
+    generatorUnlocked: false,
+    constellations: [],
+    sfUpgrades: {
+      sfAmp: 0,
+      forgeDiscount: 0,
+      instantRollR1: 0,
+      sfCooldown: 0,
+      r1Autoplay: 0,
+      r1AutoEnchant: 0,
+      sfJokerPack: 0,
+      r1TargetAutoEnchant: 0,
+      sfJokerPack2: 0
+    },
+    r1AutoplayEnabled: false,
+    r1AutoplayJokers: [],
+    r1AutoEnchantType: 'gold',
+    r1AutoEnchantSlots: Array(MAX_LENGTH).fill(null),
+    nebula: D(0),
+    totalNebulaEarned: D(0),
+    totalNebulas: 0,
+    blackHoleMass: D(0),
+    nebulaUpgrades: {
+      nbAmp: 0,
+      nbScore: 0,
+      nbSfMult: 0,
+      nbJokerSlot: 0,
+      nbAnteSkip: 0,
+      nbJokerPack: 0,
+      nbJokerPack2: 0
+    },
+    riftShards: D(0),
+    riftBossesDefeated: 0,
+    riftBossesEnabled: true,
+    activeRiftBoss: null,
+    riftRelics: {
+      biasDigits: 0,
+      biasUpper: 0,
+      biasLower: 0,
+      relicWeakness: 0,
+      relicShards: 0,
+      relicNb: 0,
+      relicMass: 0,
+      riftJokerPack: 0
+    }
   };
 }
 
@@ -475,7 +536,33 @@ function mergeParsed(parsed) {
     bossChoices: Array.isArray(parsed.bossChoices) ? parsed.bossChoices : [],
     jokerShop: Array.isArray(parsed.jokerShop) ? parsed.jokerShop : [],
     ownedJokers: Array.isArray(parsed.ownedJokers) ? parsed.ownedJokers : [],
-    slotEnchants: Array.isArray(parsed.slotEnchants) && parsed.slotEnchants.length === MAX_LENGTH ? parsed.slotEnchants : Array(MAX_LENGTH).fill(null)
+    slotEnchants: Array.isArray(parsed.slotEnchants) && parsed.slotEnchants.length === MAX_LENGTH ? parsed.slotEnchants : Array(MAX_LENGTH).fill(null),
+    maxAnte: safeInt(parsed.maxAnte, 0),
+    helix: safeDec(parsed.helix, 0),
+    totalHelixResets: safeInt(parsed.totalHelixResets, 0),
+    helixUpgrades: { ...def.helixUpgrades, ...(parsed.helixUpgrades || {}) },
+    starChart: Array.isArray(parsed.starChart) && parsed.starChart.length === 25 ? parsed.starChart : Array(25).fill(null),
+    starInventory: Array.isArray(parsed.starInventory) ? parsed.starInventory : [],
+    starFragments: safeDec(parsed.starFragments, 0),
+    generatorUnlocked: Boolean(parsed.generatorUnlocked),
+    constellations: Array.isArray(parsed.constellations) ? parsed.constellations : [],
+    sfUpgrades: { ...def.sfUpgrades, ...(parsed.sfUpgrades || {}) },
+    r1AutoplayEnabled: Boolean(parsed.r1AutoplayEnabled),
+    r1AutoplayJokers: Array.isArray(parsed.r1AutoplayJokers) ? parsed.r1AutoplayJokers : [],
+    r1AutoEnchantType: typeof parsed.r1AutoEnchantType === 'string' ? parsed.r1AutoEnchantType : 'gold',
+    r1AutoEnchantSlots: Array.isArray(parsed.r1AutoEnchantSlots) && parsed.r1AutoEnchantSlots.length === MAX_LENGTH
+      ? parsed.r1AutoEnchantSlots
+      : Array(MAX_LENGTH).fill(null),
+    nebula: safeDec(parsed.nebula, 0),
+    totalNebulaEarned: safeDec(parsed.totalNebulaEarned, 0),
+    totalNebulas: safeInt(parsed.totalNebulas, 0),
+    blackHoleMass: safeDec(parsed.blackHoleMass, 0),
+    nebulaUpgrades: { ...def.nebulaUpgrades, ...(parsed.nebulaUpgrades || {}) },
+    riftShards: safeDec(parsed.riftShards, 0),
+    riftBossesDefeated: safeInt(parsed.riftBossesDefeated, 0),
+    riftBossesEnabled: parsed.riftBossesEnabled !== undefined ? Boolean(parsed.riftBossesEnabled) : true,
+    activeRiftBoss: parsed.activeRiftBoss || null,
+    riftRelics: { ...def.riftRelics, ...(parsed.riftRelics || {}) }
   };
 }
 

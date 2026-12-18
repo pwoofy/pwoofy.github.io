@@ -11,7 +11,7 @@ permalink: /stringle/
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/stringle.css?v=1.44">
+  <link rel="stylesheet" href="/assets/css/stringle.css?v=1.73">
 </head>
 <body>
   <div class="page">
@@ -60,7 +60,7 @@ permalink: /stringle/
           <span class="cp-text">CS: <strong id="cp-display" class="cp-text">0</strong></span>
         </span>
         <span id="reinc-header-wrap" class="hidden">
-          <span class="reinc-text"><strong id="reinc-display" class="reinc-text">R1</strong> | Soul: <strong id="soul-display" class="reinc-text">0</strong> | Phantasm: <strong id="phantasm-display" class="reinc-text">0</strong></span>
+          <span class="reinc-text"><strong id="reinc-display" class="reinc-text">R1</strong> | Soul: <strong id="soul-display" class="reinc-text">0</strong> | Phantasm: <strong id="phantasm-display" class="reinc-text">0</strong><span id="helix-header-wrap" class="hidden"> | Helix: <strong id="helix-header-display" class="helix-text">0</strong></span><span id="nebula-header-wrap" class="hidden"> | Nebula: <strong id="nebula-header-display" style="color:#c084fc;">0</strong></span><span id="rift-header-wrap" class="hidden"> | Rift: <strong id="rift-header-display" style="color:#fb7185;">0</strong></span></span>
         </span>
       </div>
       <div id="active-trial-banner" class="trial-banner hidden"></div>
@@ -87,6 +87,7 @@ permalink: /stringle/
       <button id="singularity-stage-btn" class="stage-tab-btn hidden" data-stage="singularity">dilation</button>
       <button id="fusion-stage-btn" class="stage-tab-btn hidden" data-stage="fusion">quarry</button>
       <button id="garden-stage-btn" class="stage-tab-btn hidden" data-stage="garden">garden</button>
+      <button id="helix-stage-btn" class="stage-tab-btn hidden" data-stage="helix">helix</button>
     </div>
 
     <section id="stage-roll" class="roll-box">
@@ -450,6 +451,57 @@ permalink: /stringle/
 
 
 
+    <section id="stage-helix" class="roll-box hidden">
+      <div class="roll-meta" style="margin-bottom:8px;">
+        <span class="helix-text"><strong>helix // star chart</strong></span>
+        <span class="helix-text">HX: <strong id="helix-hx-display">0</strong><span id="helix-sf-header-wrap" class="hidden"> | <span style="color:#38bdf8;">SF: <strong id="helix-sf-display">0</strong></span></span></span>
+      </div>
+
+      <div class="sub-tabs" style="margin-bottom:8px;">
+        <button class="sub-tab-btn active" data-helix-subtab="chart">star chart</button>
+        <button id="helix-forge-subtab-btn" class="sub-tab-btn hidden" data-helix-subtab="forge">star forge (SF)</button>
+      </div>
+
+      <div id="helix-subtab-chart">
+        <div id="helix-bonuses-bar" class="helix-stats-bar"></div>
+
+        <div id="helix-chart-grid" class="star-chart-grid"></div>
+
+        <div class="helix-controls" style="justify-content:center;">
+          <button id="helix-forge-btn" class="btn helix-btn">forge star (10 HX)</button>
+          <button id="helix-forge5-btn" class="btn helix-btn">forge ×5 (50 HX)</button>
+          <button id="helix-promote-btn" class="btn hidden" style="border-color:#38bdf8;color:#38bdf8;">select star to promote</button>
+          <button id="helix-clear-inv-btn" class="btn">salvage inventory (+3 HX/star)</button>
+        </div>
+
+        <div style="margin-bottom:4px;font-size:0.8rem;" class="dim">star inventory (<span id="helix-inv-count">0/24</span>) — click a star, then click a chart slot:</div>
+        <div id="helix-star-inv" class="star-inv-grid"></div>
+
+        <div class="rebirth-box" style="margin-top:12px;border-color:#4ade80;">
+          <div class="rebirth-info">
+            <div class="rebirth-title helix-text">helix reset</div>
+            <p class="dim">resets Ante, Soul, Jokers, Enchants, and Phantasm for Helix (HX) based on your Phantasm (min 1,000).</p>
+          </div>
+          <div class="rebirth-right">
+            <div id="helix-reset-gain" class="helix-text" style="font-weight:bold;margin-bottom:4px;">+0 HX</div>
+            <button id="helix-reset-btn" class="btn helix-btn" disabled>evolve</button>
+          </div>
+        </div>
+
+        <div id="helix-upgrades-list" class="fw-upgrades-grid" style="margin-top:12px;"></div>
+      </div>
+
+      <div id="helix-subtab-forge" class="hidden">
+        <div class="helix-stats-bar" style="justify-content:space-between;">
+          <span style="color:#38bdf8;"><strong>Star Forge // Constellations</strong></span>
+          <span style="color:#38bdf8;"><strong id="helix-forge-sf-display">0 SF (+0.00/s)</strong></span>
+        </div>
+        <div class="dim" style="font-size:0.78rem;margin-bottom:8px;">Unlock Constellation patterns with Star Fragments (SF). When your 5×5 Star Chart matches an unlocked pattern, its multiplier activates automatically!</div>
+        <div id="helix-constellations-list" class="fw-upgrades-grid" style="margin-bottom:12px;"></div>
+        <div id="helix-sf-upgrades-list" class="fw-upgrades-grid"></div>
+      </div>
+    </section>
+
     <details class="history-details">
       <summary>recent rolls</summary>
       <div id="history-list" class="history-list"></div>
@@ -470,6 +522,8 @@ permalink: /stringle/
       <button id="crystallize-tab-btn" class="tab-btn hidden" data-tab="crystallize">crystallize</button>
       <button id="jokers-tab-btn" class="tab-btn hidden" data-tab="jokers">jokers</button>
       <button id="enchants-tab-btn" class="tab-btn hidden" data-tab="enchants">enchants</button>
+      <button id="nebula-tab-btn" class="tab-btn hidden" data-tab="nebula" style="border-color:#a855f7;color:#c084fc;">nebula</button>
+      <button id="rift-tab-btn" class="tab-btn hidden" data-tab="rift" style="border-color:#f43f5e;color:#fb7185;">rift</button>
       <button class="tab-btn" data-tab="index">index [<span id="index-count">0/0</span>]</button>
       <button class="tab-btn" data-tab="milestones">milestones [<span id="milestone-count">0/0</span>]</button>
       <button class="tab-btn" data-tab="stats">stats</button>
@@ -677,6 +731,7 @@ permalink: /stringle/
       </div>
       <div class="fw-upg-header"><span class="dim">phantasm meta-upgrades (kept across runs)</span></div>
       <div id="phantasm-upgrades-list" class="fw-upgrades-grid"></div>
+      <div id="r1-autoplay-panel" class="rebirth-box hidden" style="margin-top:14px;border-color:#38bdf8;flex-direction:column;align-items:stretch;gap:8px;"></div>
     </section>
 
     <section id="tab-enchants" class="tab-content">
@@ -685,11 +740,89 @@ permalink: /stringle/
       <div id="enchant-slots-grid" class="qry-grid" style="grid-template-columns:repeat(4, 1fr);"></div>
     </section>
 
-    <section id="tab-index" class="tab-content">
-      <div class="index-toolbar">
-        <input id="rule-search-input" type="text" placeholder="search rules or rarity...">
+    <section id="tab-nebula" class="tab-content">
+      <div class="rebirth-box" style="border-color:#a855f7;margin-bottom:14px;">
+        <div class="rebirth-info">
+          <div class="rebirth-title" style="color:#c084fc;">nebula reset (NB)</div>
+          <p class="dim">resets your R1 run, Phantasm, Helix, Star Chart, and Star Fragments for Nebula (NB) based on Star Fragments (min 100M SF). Total Nebula earned: <strong id="nebula-total-display" style="color:#c084fc;">0</strong></p>
+        </div>
+        <div class="rebirth-right">
+          <div id="nebula-reset-gain" style="color:#c084fc;font-weight:bold;margin-bottom:4px;">+0 NB</div>
+          <button id="nebula-reset-btn" class="btn" style="border-color:#a855f7;color:#c084fc;" disabled>condense</button>
+        </div>
       </div>
-      <div id="rule-index-grid" class="index-grid"></div>
+      <div class="fw-upg-header"><span style="color:#c084fc;">astral milestones (automatic perks from total NB earned)</span></div>
+      <div id="astral-milestones-list" class="fw-upgrades-grid" style="margin-bottom:14px;"></div>
+
+      <div id="black-hole-panel" class="rebirth-box hidden" style="border-color:#f43f5e;margin-bottom:14px;flex-direction:column;align-items:stretch;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="color:#f43f5e;">⚫ The Black Hole // Mass: <span id="bh-mass-display">0</span></strong>
+          <span id="bh-bonuses-display" class="dim" style="font-size:0.78rem;">NB ×1.00 | SF ×1.00 | Score ×1.00</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button id="bh-feed-hx-btn" class="btn" style="border-color:#4ade80;color:#4ade80;">feed 50% HX</button>
+          <button id="bh-feed-sf-btn" class="btn" style="border-color:#38bdf8;color:#38bdf8;">feed 50% SF</button>
+          <button id="bh-feed-stars-btn" class="btn" style="border-color:#facc15;color:#facc15;">devour inventory stars</button>
+        </div>
+        <div id="bh-horizons-list" class="fw-upgrades-grid"></div>
+      </div>
+
+      <div class="fw-upg-header"><span style="color:#c084fc;">nebula upgrades</span></div>
+      <div id="nebula-upgrades-list" class="fw-upgrades-grid"></div>
+    </section>
+
+    <section id="tab-rift" class="tab-content">
+      <div class="rebirth-box" style="border-color:#f43f5e;margin-bottom:14px;">
+        <div class="rebirth-info">
+          <div class="rebirth-title" style="color:#fb7185;">the rift // rift bosses &amp; relics</div>
+          <p class="dim">Rift Bosses replace normal Ante Bosses every 5 Antes (Ante 5, 10, 15...). Rolls that do not meet the boss's condition score 0! Defeat them to earn Rift Shards (RS).</p>
+        </div>
+        <div class="rebirth-right">
+          <div style="color:#fb7185;font-weight:bold;">RS: <span id="rift-shards-display">0</span></div>
+          <div class="dim" style="font-size:0.78rem;margin-bottom:4px;">defeated: <span id="rift-defeated-display">0</span></div>
+          <button id="rift-toggle-btn" class="btn" style="border-color:#f43f5e;color:#fb7185;">rift bosses: on</button>
+        </div>
+      </div>
+      <div class="fw-upg-header"><span style="color:#fb7185;">rift bosses (invade every 5th Ante)</span></div>
+      <div id="rift-bosses-list" class="fw-upgrades-grid" style="margin-bottom:14px;"></div>
+      <div class="fw-upg-header"><span style="color:#fb7185;">rift relics &amp; R1 pool bias</span></div>
+      <div id="rift-relics-list" class="fw-upgrades-grid"></div>
+    </section>
+
+    <section id="tab-index" class="tab-content">
+      <div id="index-subtabs" class="sub-tabs hidden" style="margin-bottom:8px;">
+        <button class="sub-tab-btn active" data-index-subtab="roll">roll index</button>
+        <button class="sub-tab-btn" data-index-subtab="joker">joker index</button>
+        <button class="sub-tab-btn" data-index-subtab="boss">boss index</button>
+      </div>
+      <div id="index-panel-roll">
+        <div class="index-toolbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="rule-search-input" type="text" placeholder="search rules or rarity..." style="flex:1;min-width:160px;">
+          <select id="rule-sort-select" class="index-sort-select">
+            <option value="default">sort: default</option>
+            <option value="rarity">sort: rarity</option>
+            <option value="hits">sort: roll count</option>
+          </select>
+          <button id="rule-sort-dir" class="index-sort-select" title="toggle ascending/descending">desc ↓</button>
+        </div>
+        <div id="rule-index-grid" class="index-grid"></div>
+      </div>
+      <div id="index-panel-joker" class="hidden">
+        <div class="index-toolbar" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">
+          <select id="joker-sort-select" class="index-sort-select">
+            <option value="default">sort: default</option>
+            <option value="rarity">sort: rarity</option>
+          </select>
+          <button id="joker-sort-dir" class="index-sort-select" title="toggle ascending/descending">desc ↓</button>
+        </div>
+        <div id="joker-index-grid" class="index-grid"></div>
+      </div>
+      <div id="index-panel-boss" class="hidden">
+        <div class="fw-upg-header"><span class="reinc-text">ante boss blinds</span></div>
+        <div id="ante-boss-index-grid" class="index-grid" style="margin-bottom:14px;"></div>
+        <div class="fw-upg-header"><span style="color:#fb7185;">rift bosses (every 5th Ante)</span></div>
+        <div id="rift-boss-index-grid" class="index-grid"></div>
+      </div>
     </section>
 
     <section id="tab-milestones" class="tab-content">
@@ -782,7 +915,7 @@ permalink: /stringle/
       </div>
     </section>
 
-    <footer class="game-footer dim">stringle v1.49</footer>
+    <footer class="game-footer dim">stringle v1.81</footer>
   </div>
 
     <div id="debug-panel" class="debug-panel hidden">
@@ -790,6 +923,11 @@ permalink: /stringle/
       <span>debug menu [shift+d]</span>
       <button id="debug-close-btn" class="link-btn">[x]</button>
     </div>
+    <div class="sub-tabs" style="margin-bottom:8px;">
+      <button class="sub-tab-btn active" data-debug-tab="r0">reincarnation 0</button>
+      <button class="sub-tab-btn" data-debug-tab="r1">reincarnation 1</button>
+    </div>
+    <div id="debug-tab-r0">
     <div class="debug-group">
       <span class="debug-label">points</span>
       <div class="debug-btns">
@@ -880,7 +1018,41 @@ permalink: /stringle/
         <button class="mini-btn" data-debug-ores="1000">+1k all ores</button>
         <button class="mini-btn" data-debug-cp="10">+10 CS</button>
         <button class="mini-btn" data-debug-cp="1000">+1k CS</button>
-        <button id="debug-reincarnate-btn" class="mini-btn">reincarnate (R1)</button>
+      </div>
+    </div>
+    </div>
+    <div id="debug-tab-r1" class="hidden">
+      <div class="debug-group">
+        <span class="debug-label reinc-text">reincarnation 1</span>
+        <div class="debug-btns">
+          <button id="debug-reincarnate-btn" class="mini-btn">enter R1</button>
+          <button class="mini-btn" data-debug-ante="1">+1 Ante</button>
+          <button class="mini-btn" data-debug-ante-set="5">Ante 5</button>
+          <button class="mini-btn" data-debug-ante-set="8">Ante 8</button>
+        </div>
+      </div>
+      <div class="debug-group">
+        <span class="debug-label reinc-text">soul &amp; phantasm</span>
+        <div class="debug-btns">
+          <button class="mini-btn" data-debug-soul="50">+50 Soul</button>
+          <button class="mini-btn" data-debug-soul="500">+500 Soul</button>
+          <button class="mini-btn" data-debug-soul="10000">+10k Soul</button>
+        </div>
+        <div class="debug-btns">
+          <button class="mini-btn" data-debug-ph="100">+100 PH</button>
+          <button class="mini-btn" data-debug-ph="1000">+1k PH</button>
+          <button class="mini-btn" data-debug-ph="50000">+50k PH</button>
+        </div>
+      </div>
+      <div class="debug-group">
+        <span class="debug-label helix-text">helix (HX) &amp; nebula (NB)</span>
+        <div class="debug-btns">
+          <button class="mini-btn" data-debug-hx="50">+50 HX</button>
+          <button class="mini-btn" data-debug-hx="1000">+1k HX</button>
+          <button class="mini-btn" data-debug-sf="100000000">+100M SF</button>
+          <button class="mini-btn" data-debug-nb="10">+10 NB</button>
+          <button class="mini-btn" data-debug-nb="500">+500 NB</button>
+        </div>
       </div>
     </div>
     <div class="debug-group">

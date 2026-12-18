@@ -10,3 +10,6 @@ export * from './engine/numerator.js';
 export * from './engine/fusion.js';
 export * from './engine/crystallize.js';
 export * from './engine/reincarnate.js';
+export * from './engine/helix.js';
+export * from './engine/nebula.js';
+export * from './engine/rift.js';

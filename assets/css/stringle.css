@@ -2062,3 +2062,149 @@ select {
   display: flex;
   justify-content: flex-end;
 }
+
+/* Helix / Living String Ecosystem */
+.helix-text { color: #4ade80; }
+.helix-btn { border-color: #4ade80 !important; color: #4ade80 !important; }
+.helix-btn:hover:not(:disabled) { background: rgba(74, 222, 128, 0.14); }
+.helix-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.78rem;
+  padding: 6px 8px;
+  background: #141414;
+  border: 1px solid #2b2b2b;
+  margin-bottom: 8px;
+}
+.helix-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.helix-dish-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  background: #0d0d0d;
+  border: 1px solid #2d4a36;
+  padding: 6px;
+  max-width: 440px;
+  margin: 0 auto 10px auto;
+}
+.helix-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: bold;
+  background: #151515;
+  border: 1px solid #222;
+  user-select: none;
+}
+.helix-type-energy { background: rgba(250, 204, 21, 0.12); }
+.helix-type-predator { background: rgba(248, 113, 113, 0.14); }
+.helix-type-spreader { background: rgba(56, 189, 248, 0.12); }
+.helix-strain-box {
+  padding: 8px 10px;
+  background: #141a16;
+  border: 1px solid #2d4a36;
+  font-size: 0.82rem;
+}
+
+/* Helix Star Chart */
+.star-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 340px;
+  margin: 0 auto 12px auto;
+  padding: 8px;
+  background: #0d0d12;
+  border: 1px solid #2d4a36;
+}
+.star-chart-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: #15151c;
+  border: 1px solid #2a2a35;
+  cursor: pointer;
+  padding: 2px;
+  font-family: inherit;
+}
+.star-chart-cell:hover {
+  background: #1e1e2a;
+}
+.star-sym { font-size: 1.1rem; line-height: 1; }
+.star-val { font-size: 0.66rem; color: #ddd; }
+.star-inv-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.star-inv-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  font-size: 0.76rem;
+  background: #16161c;
+  border: 1px solid #333;
+  color: #eee;
+  cursor: pointer;
+  font-family: inherit;
+}
+.star-inv-item.selected {
+  background: rgba(74, 222, 128, 0.18);
+  box-shadow: 0 0 0 1px #4ade80;
+}
+
+/* Index sort dropdown & rarity-tinted card backgrounds */
+.index-sort-select {
+  background: #141414;
+  color: #e5e5e5;
+  border: 1px solid #333;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.index-card.rarity-common {
+  background: rgba(161, 161, 170, 0.06);
+}
+.index-card.rarity-rare {
+  background: rgba(56, 189, 248, 0.09);
+}
+.index-card.rarity-epic {
+  background: rgba(192, 132, 252, 0.11);
+}
+.index-card.rarity-legendary {
+  background: rgba(250, 204, 21, 0.11);
+}
+.index-card.rarity-mythic {
+  background: rgba(74, 222, 128, 0.12);
+}
+.index-card.rarity-unknown {
+  background: rgba(255, 77, 109, 0.14);
+}
+
+/* Prevent layout jump below the roller when match count changes */
+.matches-list {
+  height: 150px;
+  overflow-y: auto;
+}
+
+/* Keep Ante red header fixed height so page never jumps during rolls */
+#ante-triggers-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 1.2em;
+}

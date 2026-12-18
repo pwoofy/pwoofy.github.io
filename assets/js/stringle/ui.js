@@ -9,6 +9,12 @@ import {
   getReincarnationRuleScore,
   generateRoll,
   isReincarnated,
+  isHelixUnlocked,
+  isNebulaUnlocked,
+  isRiftUnlocked,
+  tickPassiveHelix,
+  tickBlackHole,
+  tickAstralAutoPhantasm,
   getActiveCharset,
   getActiveFilterCount,
   getCooldownMs,
@@ -52,6 +58,9 @@ import { initGuide } from './ui/guide.js';
 import { initFusion } from './ui/fusion.js';
 import { initCrystallize } from './ui/crystallize.js';
 import { initReincarnate } from './ui/reincarnate.js';
+import { initHelix } from './ui/helix.js';
+import { initNebula } from './ui/nebula.js';
+import { initRift } from './ui/rift.js';
 
 let state = loadState();
 let isRolling = false;
@@ -81,6 +90,14 @@ const el = {
   cpHeaderWrap: document.getElementById('cp-header-wrap'),
   cpDisplay: document.getElementById('cp-display'),
   reincHeaderWrap: document.getElementById('reinc-header-wrap'),
+  helixHeaderWrap: document.getElementById('helix-header-wrap'),
+  helixHeaderDisplay: document.getElementById('helix-header-display'),
+  nebulaHeaderWrap: document.getElementById('nebula-header-wrap'),
+  nebulaHeaderDisplay: document.getElementById('nebula-header-display'),
+  nebulaTabBtn: document.getElementById('nebula-tab-btn'),
+  riftHeaderWrap: document.getElementById('rift-header-wrap'),
+  riftHeaderDisplay: document.getElementById('rift-header-display'),
+  riftTabBtn: document.getElementById('rift-tab-btn'),
   reincDisplay: document.getElementById('reinc-display'),
   soulDisplay: document.getElementById('soul-display'),
   phantasmDisplay: document.getElementById('phantasm-display'),
@@ -106,6 +123,7 @@ const el = {
   singularityStageBtn: document.getElementById('singularity-stage-btn'),
   fusionStageBtn: document.getElementById('fusion-stage-btn'),
   gardenStageBtn: document.getElementById('garden-stage-btn'),
+  helixStageBtn: document.getElementById('helix-stage-btn'),
   mutatorUpgSubtabBtn: document.getElementById('mutator-upg-subtab-btn'),
   autoUpgSubtabBtn: document.getElementById('auto-upg-subtab-btn'),
   sfxBtn: document.getElementById('sfx-btn'),
@@ -140,6 +158,7 @@ const el = {
   stageSingularity: document.getElementById('stage-singularity'),
   stageFusion: document.getElementById('stage-fusion'),
   stageGarden: document.getElementById('stage-garden'),
+  stageHelix: document.getElementById('stage-helix'),
 };
 
 function getSlotElements() {
@@ -310,7 +329,23 @@ function renderHeader() {
       el.reincDisplay.textContent = `R${state.reincarnations}`;
       el.soulDisplay.textContent = formatNum(state.soulPoints || 0);
       if (el.phantasmDisplay) el.phantasmDisplay.textContent = formatNum(state.phantasm || 0);
+      const hxUnlocked = isHelixUnlocked(state);
+      if (el.helixHeaderWrap) el.helixHeaderWrap.classList.toggle('hidden', !hxUnlocked);
+      if (el.helixHeaderDisplay) el.helixHeaderDisplay.textContent = formatNum(state.helix || 0);
+      if (el.helixStageBtn) el.helixStageBtn.classList.toggle('hidden', !hxUnlocked);
+      const nbUnlocked = isNebulaUnlocked(state);
+      if (el.nebulaHeaderWrap) el.nebulaHeaderWrap.classList.toggle('hidden', !nbUnlocked);
+      if (el.nebulaHeaderDisplay) el.nebulaHeaderDisplay.textContent = formatNum(state.nebula || 0);
+      if (el.nebulaTabBtn) el.nebulaTabBtn.classList.toggle('hidden', !nbUnlocked);
+      const rfUnlocked = isRiftUnlocked(state);
+      if (el.riftHeaderWrap) el.riftHeaderWrap.classList.toggle('hidden', !rfUnlocked);
+      if (el.riftHeaderDisplay) el.riftHeaderDisplay.textContent = formatNum(state.riftShards || 0);
+      if (el.riftTabBtn) el.riftTabBtn.classList.toggle('hidden', !rfUnlocked);
     }
+  } else {
+    if (el.helixStageBtn) el.helixStageBtn.classList.add('hidden');
+    if (el.nebulaTabBtn) el.nebulaTabBtn.classList.add('hidden');
+    if (el.riftTabBtn) el.riftTabBtn.classList.add('hidden');
   }
   if (el.jokersTabBtn) el.jokersTabBtn.classList.toggle('hidden', !reinc);
   if (el.enchantsTabBtn) el.enchantsTabBtn.classList.toggle('hidden', !reinc);
@@ -326,14 +361,29 @@ function renderHeader() {
     document.querySelectorAll('.tab-btn[data-tab="upgrades"], .tab-btn[data-tab="catalog"], .tab-btn[data-tab="rebirth"]').forEach((b) => b.classList.remove('hidden'));
   }
 
+  // Kick player out of any stage tab or bottom tab that is now hidden (e.g. after a reset)
+  const activeStageBtn = document.querySelector('.stage-tab-btn.active');
+  if (activeStageBtn && activeStageBtn.classList.contains('hidden')) {
+    const rollBtn = document.querySelector('.stage-tab-btn[data-stage="roll"]');
+    if (rollBtn) rollBtn.click();
+  }
+  const activeTabBtn = document.querySelector('.tab-btn.active');
+  if (activeTabBtn && activeTabBtn.classList.contains('hidden')) {
+    const fallbackTab = reinc
+      ? document.querySelector('.tab-btn[data-tab="jokers"]')
+      : document.querySelector('.tab-btn[data-tab="upgrades"]');
+    if (fallbackTab) fallbackTab.click();
+  }
+
   el.autoBtn.classList.toggle('hidden', reinc || state.upgrades.autoRoll <= 0);
   if (state.upgrades.autoRoll > 0) {
     el.autoBtn.textContent = `auto: ${state.autoEnabled ? 'on' : 'off'}`;
     el.autoBtn.classList.toggle('active-toggle', state.autoEnabled);
   }
 
-  el.instantBtn.classList.toggle('hidden', (state.rebirthUpgrades.instantReveal || 0) <= 0);
-  if ((state.rebirthUpgrades.instantReveal || 0) > 0) {
+  const hasInstant = (state.rebirthUpgrades.instantReveal || 0) > 0 || (state.sfUpgrades?.instantRollR1 || 0) > 0;
+  el.instantBtn.classList.toggle('hidden', !hasInstant);
+  if (hasInstant) {
     el.instantBtn.textContent = `instant: ${state.instantEnabled ? 'on' : 'off'}`;
     el.instantBtn.classList.toggle('active-toggle', state.instantEnabled);
   }
@@ -381,6 +431,7 @@ function refreshAffordability() {
 }
 
 function renderAll() {
+  const savedScrollY = window.scrollY;
   renderHeader();
   renderSlotFilters();
   viewerUI.renderLists();
@@ -407,7 +458,13 @@ function renderAll() {
   fusionUI.render();
   crystallizeUI.render();
   reincarnateUI.render();
+  helixUI.render();
+  nebulaUI.render();
+  riftUI.render();
   guideUI.render();
+  if (Math.abs(window.scrollY - savedScrollY) > 2) {
+    window.scrollTo(0, savedScrollY);
+  }
 }
 
 function executeRoll() {
@@ -420,7 +477,7 @@ function executeRoll() {
   const slotEls = getSlotElements();
   const useFilters = state.activeTrial !== 't_no_filters';
 
-  if ((state.rebirthUpgrades.instantReveal || 0) > 0 && state.instantEnabled) {
+  if (((state.rebirthUpgrades.instantReveal || 0) > 0 || (state.sfUpgrades?.instantRollR1 || 0) > 0) && state.instantEnabled) {
     for (let i = 0; i < MAX_LENGTH; i++) {
       applySlotVisual(slotEls[i], roll.slots[i], useFilters && Boolean(state.slotFilters[i]));
     }
@@ -512,7 +569,7 @@ function finishRoll(roll) {
     statsUI.renderStats();
     renderHistory();
     refreshAffordability();
-    if (isReincarnated(state)) reincarnateUI.render();
+    if (isReincarnated(state)) reincarnateUI.updateBanner();
     indexUI.updateInPlace(matchedIds);
     if (D(compilerGained).gt(0)) reAscensionUI.renderCompiler();
     if (!el.stageMutator.classList.contains('hidden') && !mechanicsUI.hasActiveMutatorString()) {
@@ -588,9 +645,22 @@ function tickLoop() {
     }
   }
 
+  helixUI.tick(dtSec);
+  if (tickPassiveHelix(state, dtSec)) {
+    if (el.helixHeaderDisplay) el.helixHeaderDisplay.textContent = formatNum(state.helix || 0);
+  }
+  if (tickBlackHole(state, dtSec)) {
+    if (el.nebulaHeaderDisplay) el.nebulaHeaderDisplay.textContent = formatNum(state.nebula || 0);
+  }
+  reincarnateUI.tickAutoplay(now, !isRolling && now >= cooldownEnd, executeRoll);
+
 
   if (now - lastAutobuyTime >= 250) {
     lastAutobuyTime = now;
+    if (tickAstralAutoPhantasm(state)) {
+      renderHeader();
+      reincarnateUI.render();
+    }
     if (runAutobuyers(state)) {
       renderHeader();
       shopUI.renderUpgrades();
@@ -667,6 +737,9 @@ const singularityUI = initSingularity(ctx);
 const fusionUI = initFusion(ctx);
 const crystallizeUI = initCrystallize(ctx);
 const reincarnateUI = initReincarnate(ctx);
+const helixUI = initHelix(ctx);
+const nebulaUI = initNebula(ctx);
+const riftUI = initRift(ctx);
 const guideUI = initGuide(ctx);
 initDebug(ctx);
 
@@ -694,7 +767,7 @@ el.autoBtn.addEventListener('click', () => {
 });
 
 el.instantBtn.addEventListener('click', () => {
-  if ((state.rebirthUpgrades.instantReveal || 0) <= 0) return;
+  if ((state.rebirthUpgrades.instantReveal || 0) <= 0 && (state.sfUpgrades?.instantRollR1 || 0) <= 0) return;
   state.instantEnabled = !state.instantEnabled;
   saveState(state);
   renderHeader();
@@ -719,6 +792,7 @@ document.querySelectorAll('.stage-tab-btn').forEach((btn) => {
     el.stageSingularity.classList.toggle('hidden', target !== 'singularity');
     el.stageFusion.classList.toggle('hidden', target !== 'fusion');
     el.stageGarden.classList.toggle('hidden', target !== 'garden');
+    el.stageHelix.classList.toggle('hidden', target !== 'helix');
     if (target === 'viewer') viewerUI.renderLists();
     if (target === 'mutator') mechanicsUI.renderMutator();
     if (target === 'synth') mechanicsUI.updateSynthsInPlace();
@@ -732,15 +806,17 @@ document.querySelectorAll('.stage-tab-btn').forEach((btn) => {
     if (target === 'singularity') singularityUI.render();
     if (target === 'fusion') fusionUI.render();
     if (target === 'garden') crystallizeUI.renderGarden();
+    if (target === 'helix') helixUI.render();
   });
 });
 
-document.querySelectorAll('.sub-tab-btn').forEach((btn) => {
+document.querySelectorAll('.sub-tab-btn[data-subtab]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.sub-tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.sub-tab-btn[data-subtab]').forEach((b) => b.classList.remove('active'));
     document.querySelectorAll('.sub-tab-content').forEach((c) => c.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById(`subtab-${btn.dataset.subtab}`).classList.add('active');
+    const targetEl = document.getElementById(`subtab-${btn.dataset.subtab}`);
+    if (targetEl) targetEl.classList.add('active');
   });
 });
 

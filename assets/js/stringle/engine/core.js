@@ -1,4 +1,5 @@
 import { D } from '../bignum.js';
+import { pickR1BiasedChar } from './rift.js';
 import {
   ASCENSION_UPGRADES,
   CHARSET,
@@ -308,8 +309,9 @@ export function getMultiplier(state) {
 export function getCooldownMs(state) {
   const permFactor = Math.pow(0.85, state.rebirthUpgrades.permCooldown || 0);
   const basicFactor = Math.pow(0.88, state.upgrades.cooldown || 0);
+  const sfFactor = Math.pow(0.85, state.sfUpgrades?.sfCooldown || 0);
   const ocFactor = isOverclockActive(state) ? 0.5 : 1;
-  return Math.max(90, Math.floor(2000 * permFactor * basicFactor * ocFactor));
+  return Math.max(90, Math.floor(2000 * permFactor * basicFactor * sfFactor * ocFactor));
 }
 
 export function getRevealStepMs(state) {
@@ -349,7 +351,7 @@ export function generateRoll(state) {
     } else {
       stillLeading = false;
       const filterKey = useFilters && state.slotFilters ? state.slotFilters[i] : null;
-      slots.push(randomChar(state, filterKey));
+      slots.push((state.reincarnations || 0) > 0 && !filterKey ? pickR1BiasedChar(state) : randomChar(state, filterKey));
     }
   }
 

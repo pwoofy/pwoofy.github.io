@@ -1987,21 +1987,59 @@ export const CRYSTAL_SPECIES = [
 export const REINCARNATE_CS_REQ = 1000;
 
 export const REINCARNATION_JOKERS = [
-  { id: 'digit_greed', emoji: '🔢', name: 'digit baron', cost: 10, desc: '+25% mult for every digit (0-9) in your rolled string.' },
-  { id: 'void_walker', emoji: '🕳️', name: 'void walker', cost: 12, desc: '+40% mult for every leading [None] (∅) in your roll.' },
-  { id: 'case_chaos', emoji: '🎭', name: 'case joker', cost: 15, desc: '×2 mult if your string has both uppercase and lowercase.' },
-  { id: 'rule_cascade', emoji: '⛓️', name: 'rule cascade', cost: 20, desc: '×1.35 mult per matched rule on the roll.' },
-  { id: 'palindrome_echo', emoji: '🪞', name: 'mirror echo', cost: 25, desc: '×3 mult if your string contains any 3+ char palindrome.' },
-  { id: 'steel_reserve', emoji: '🛡️', name: 'steel reserve', cost: 30, desc: '×1.5 mult for every Steel-enchanted slot you own.' },
-  { id: 'glass_cannon', emoji: '💎', name: 'glass cannon', cost: 35, desc: '×2.5 mult while you have at least one Glass slot.' },
-  { id: 'soul_harvester', emoji: '👻', name: 'soul harvester', cost: 40, desc: '+50% Soul Points earned on every round clear.' }
+  { id: 'digit_greed', emoji: '🔢', name: 'digit baron', rarity: 'common', cost: 10, desc: '+25% mult for every digit (0-9) in your rolled string.' },
+  { id: 'void_walker', emoji: '🕳️', name: 'void walker', rarity: 'common', cost: 12, desc: '+40% mult for every leading [None] (∅) in your roll.' },
+  { id: 'case_chaos', emoji: '🎭', name: 'case joker', rarity: 'common', cost: 15, desc: '×2 mult if your string has both uppercase and lowercase.' },
+  { id: 'rule_cascade', emoji: '⛓️', name: 'rule cascade', rarity: 'rare', cost: 20, desc: '×1.35 mult per matched rule on the roll.' },
+  { id: 'palindrome_echo', emoji: '🪞', name: 'mirror echo', rarity: 'rare', cost: 25, desc: '×3 mult if your string contains any 3+ char palindrome.' },
+  { id: 'steel_reserve', emoji: '🛡️', name: 'steel reserve', rarity: 'rare', cost: 30, desc: '×1.5 mult for every Steel-enchanted slot you own.' },
+  { id: 'glass_cannon', emoji: '💎', name: 'glass cannon', rarity: 'epic', cost: 35, desc: '×2.5 mult while you have at least one Glass slot.' },
+  { id: 'soul_harvester', emoji: '👻', name: 'soul harvester', rarity: 'epic', cost: 40, desc: '+50% Soul Points earned on every round clear.' },
+  // Phantasm Pack
+  { id: 'volt_striker', emoji: '⚡', name: 'volt striker', rarity: 'rare', cost: 28, unlockPack: 'phantasm', desc: '×2.2 mult if your string has at least 3 digits.' },
+  { id: 'chaos_engine', emoji: '🎲', name: 'chaos engine', rarity: 'epic', cost: 45, unlockPack: 'phantasm', desc: '×3.5 mult if every character in your string is unique.' },
+  { id: 'combo_furnace', emoji: '🔥', name: 'combo furnace', rarity: 'epic', cost: 55, unlockPack: 'phantasm', desc: '×1.6 mult for every Rare or higher rule matched.' },
+  // Helix Pack
+  { id: 'helix_resonator', emoji: '🧬', name: 'helix resonator', rarity: 'epic', cost: 65, unlockPack: 'helix', desc: '×4 mult on every roll.' },
+  { id: 'starlight_echo', emoji: '🌟', name: 'starlight echo', rarity: 'legendary', cost: 85, unlockPack: 'helix', desc: '×5 mult when your string is 16 chars long (zero [None]s).' },
+  { id: 'ante_sovereign', emoji: '👑', name: 'ante sovereign', rarity: 'legendary', cost: 100, unlockPack: 'helix', desc: '×(1 + Ante × 0.8) mult on every roll.' },
+  // Star Fragment Pack
+  { id: 'singularity_joker', emoji: '🌌', name: 'singularity joker', rarity: 'legendary', cost: 130, unlockPack: 'sf', desc: '×8 mult if your roll matches 5 or more rules at once.' },
+  { id: 'supernova_core', emoji: '☄️', name: 'supernova core', rarity: 'mythic', cost: 180, unlockPack: 'sf', desc: '×15 mult while you own at least 4 enchanted slots.' },
+  { id: 'reality_weaver', emoji: '♾️', name: 'reality weaver', rarity: 'mythic', cost: 250, unlockPack: 'sf', desc: '×25 mult and +100% Soul Points on every round clear.' },
+  // Astral Lv.6 Pack
+  { id: 'astral_weaver', emoji: '🌠', name: 'astral weaver', rarity: 'mythic', cost: 320, unlockPack: 'astral6', desc: '×40 mult when your roll has 0 [None]s and matches 4+ rules.' },
+  { id: 'cosmic_anchor', emoji: '🪐', name: 'cosmic anchor', rarity: 'mythic', cost: 400, unlockPack: 'astral6', desc: '×(1 + total Nebulas × 2) mult on every roll.' },
+  // Horizon IV Pack
+  { id: 'event_horizon_joker', emoji: '⚫', name: 'event horizon', rarity: 'mythic', cost: 500, unlockPack: 'horizon4', desc: '×75 mult on every roll.' },
+  { id: 'rift_breaker', emoji: '⚡', name: 'rift breaker', rarity: 'mythic', cost: 650, unlockPack: 'horizon4', desc: '×100 mult during any Boss Blind or Rift Boss.' },
+  // Extended Phantasm Pack (15B PH)
+  { id: 'phantom_king', emoji: '👻', name: 'phantom king', rarity: 'epic', cost: 120, unlockPack: 'phantasm2', desc: '×6 mult on every roll.' },
+  { id: 'storm_caller', emoji: '🌩️', name: 'storm caller', rarity: 'legendary', cost: 160, unlockPack: 'phantasm2', desc: '×12 mult when your string has 4+ digits and 4+ letters.' },
+  // Extended Helix Pack (50B HX)
+  { id: 'dna_overlord', emoji: '🧬', name: 'dna overlord', rarity: 'legendary', cost: 220, unlockPack: 'helix2', desc: '×20 mult on every roll.' },
+  { id: 'pulsar_twin', emoji: '✨', name: 'pulsar twin', rarity: 'mythic', cost: 300, unlockPack: 'helix2', desc: '×35 mult if your string has any adjacent double char.' },
+  // Extended SF Pack (5sx SF)
+  { id: 'quasar_engine', emoji: '🌠', name: 'quasar engine', rarity: 'mythic', cost: 420, unlockPack: 'sf2', desc: '×60 mult on every roll.' },
+  { id: 'prism_monarch', emoji: '💎', name: 'prism monarch', rarity: 'mythic', cost: 520, unlockPack: 'sf2', desc: '×120 mult while you own at least 8 enchanted slots.' },
+  // Nebula Pack (10k NB)
+  { id: 'nebula_drifter', emoji: '🌌', name: 'nebula drifter', rarity: 'legendary', cost: 350, unlockPack: 'nebula', desc: '×50 mult on every roll.' },
+  { id: 'astral_oracle', emoji: '🔮', name: 'astral oracle', rarity: 'mythic', cost: 480, unlockPack: 'nebula', desc: '×90 mult when your roll matches 4+ rules.' },
+  // Extended Nebula Pack (10B NB)
+  { id: 'void_emperor', emoji: '🕳️', name: 'void emperor', rarity: 'mythic', cost: 700, unlockPack: 'nebula2', desc: '×250 mult on every roll.' },
+  { id: 'galaxy_eater', emoji: '☄️', name: 'galaxy eater', rarity: 'mythic', cost: 900, unlockPack: 'nebula2', desc: '×500 mult when your string is 16 chars long.' },
+  // Rift Boss Pack (50 RS)
+  { id: 'rift_slayer', emoji: '⚔️', name: 'rift slayer', rarity: 'mythic', cost: 600, unlockPack: 'rift', desc: '×300 mult during any Boss Blind or Rift Boss.' },
+  { id: 'fracture_lord', emoji: '🩸', name: 'fracture lord', rarity: 'mythic', cost: 850, unlockPack: 'rift', desc: '×(1 + Rift Bosses defeated × 15) mult on every roll.' }
 ];
 
 export const PHANTASM_UPGRADES = [
   { id: 'phBaseMult', name: 'spectral power', desc: '+50% base roll score on every run per level.', baseCost: 2, costScale: 2.2, maxLevel: 20 },
   { id: 'phStartSoul', name: 'soul inheritance', desc: 'start every new run with +10 extra Soul Points.', baseCost: 3, costScale: 2.5, maxLevel: 10 },
   { id: 'phExtraRolls', name: 'borrowed time', desc: '+1 roll per round per level (5 -> 8).', baseCost: 8, costScale: 3.5, maxLevel: 3 },
-  { id: 'phShopSlots', name: 'expanded shop', desc: '+1 Joker offered in the shop per level (3 -> 6).', baseCost: 5, costScale: 3.0, maxLevel: 3 }
+  { id: 'phShopSlots', name: 'expanded shop', desc: '+1 Joker offered in the shop per level (3 -> 6).', baseCost: 5, costScale: 3.0, maxLevel: 3 },
+  { id: 'phJokerPack', name: 'unlock more jokers (phantasm)', desc: 'unlocks 3 new Rare/Epic Jokers in the Joker Shop & Index.', baseCost: 150, costScale: 1, maxLevel: 1 },
+  { id: 'phJokerPack2', name: 'extended phantasm jokers', desc: 'unlocks 2 Epic/Legendary Jokers in the Joker Shop & Index.', baseCost: 1.5e10, costScale: 1, maxLevel: 1 }
 ];
 
 export const SLOT_ENCHANTS = {
