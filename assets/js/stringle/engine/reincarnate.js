@@ -201,8 +201,8 @@ export function evaluateReincarnatedRoll(roll, matches, state) {
   }
 
   if (goldHits > 0) {
-    mult = mult.mul(1 + goldHits * 0.5);
-    triggers.push(`Gold ×${(1 + goldHits * 0.5).toFixed(2)}`);
+    mult = mult.mul(1 + goldHits * 0.75);
+    triggers.push(`Gold ×${(1 + goldHits * 0.75).toFixed(2)}`);
   }
   if (steelCount > 0) {
     mult = mult.mul(1 + steelCount * 0.25);
@@ -210,8 +210,9 @@ export function evaluateReincarnatedRoll(roll, matches, state) {
   }
   const boss = state.activeBossBlind;
   if (chromeHits > 0 && boss !== 'no_digits') {
-    mult = mult.mul(1 + chromeHits);
-    triggers.push(`Chrome ×${1 + chromeHits}`);
+    const cMult = Math.pow(1.6, chromeHits);
+    mult = mult.mul(cMult);
+    triggers.push(`Chrome ×${cMult.toFixed(2)}`);
   }
   if (glassHits > 0) {
     const gMult = Math.pow(2, glassHits);
@@ -249,7 +250,7 @@ export function evaluateReincarnatedRoll(roll, matches, state) {
     triggers.push('🪞 ×3');
   }
   if (jokers.includes('steel_reserve') && steelCount > 0) {
-    const m = Math.pow(1.5, steelCount);
+    const m = 1 + steelCount * 0.45;
     mult = mult.mul(m);
     triggers.push(`🛡️ ×${m.toFixed(2)}`);
   }
@@ -420,7 +421,8 @@ export function evaluateReincarnatedRoll(roll, matches, state) {
     const harvesterMult = (jokers.includes('soul_harvester') ? 1.5 : 1) * (jokers.includes('reality_weaver') ? 2 : 1);
     const bossDef = BOSS_BLINDS.find((b) => b.id === boss);
     const bossBonus = bossDef ? bossDef.bonusSoul : 0;
-    soulGained = D(5 + (state.ante || 0) * 4 + state.anteRollsLeft * 2 + bossBonus).mul(harvesterMult).mul(chartBonuses.soulMult).floor();
+    const goldSoulBonus = Math.floor(enchants.filter((e) => e === 'gold').length / 4);
+    soulGained = D(5 + (state.ante || 0) * 4 + state.anteRollsLeft * 2 + bossBonus + goldSoulBonus).mul(harvesterMult).mul(chartBonuses.soulMult).floor();
     state.soulPoints = D(state.soulPoints || 0).add(soulGained);
 
     if ((state.anteRound || 1) === 1) {

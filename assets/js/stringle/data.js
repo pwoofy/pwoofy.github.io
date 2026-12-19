@@ -1992,7 +1992,7 @@ export const REINCARNATION_JOKERS = [
   { id: 'case_chaos', emoji: '🎭', name: 'case joker', rarity: 'common', cost: 15, desc: '×2 mult if your string has both uppercase and lowercase.' },
   { id: 'rule_cascade', emoji: '⛓️', name: 'rule cascade', rarity: 'rare', cost: 20, desc: '×1.35 mult per matched rule on the roll.' },
   { id: 'palindrome_echo', emoji: '🪞', name: 'mirror echo', rarity: 'rare', cost: 25, desc: '×3 mult if your string contains any 3+ char palindrome.' },
-  { id: 'steel_reserve', emoji: '🛡️', name: 'steel reserve', rarity: 'rare', cost: 30, desc: '×1.5 mult for every Steel-enchanted slot you own.' },
+  { id: 'steel_reserve', emoji: '🛡️', name: 'steel reserve', rarity: 'rare', cost: 30, desc: '+45% mult for every Steel-enchanted slot you own.' },
   { id: 'glass_cannon', emoji: '💎', name: 'glass cannon', rarity: 'epic', cost: 35, desc: '×2.5 mult while you have at least one Glass slot.' },
   { id: 'soul_harvester', emoji: '👻', name: 'soul harvester', rarity: 'epic', cost: 40, desc: '+50% Soul Points earned on every round clear.' },
   // Phantasm Pack
@@ -2043,8 +2043,8 @@ export const PHANTASM_UPGRADES = [
 ];
 
 export const SLOT_ENCHANTS = {
-  gold: { id: 'gold', name: 'gold', cost: 8, color: '#ffca28', desc: '+50% score when this slot is not [None].' },
+  gold: { id: 'gold', name: 'gold', cost: 8, color: '#ffca28', desc: '+75% score when not [None] (+1 Soul on clear per 4 Gold slots).' },
   steel: { id: 'steel', name: 'steel', cost: 12, color: '#94a3b8', desc: '+25% passive mult every roll (even if [None]).' },
   glass: { id: 'glass', name: 'glass', cost: 15, color: '#38bdf8', desc: '×2 score when active (15% shatter chance per roll).' },
-  chrome: { id: 'chrome', name: 'chrome', cost: 20, color: '#f472b6', desc: '+100% score when this slot rolls a digit (0-9).' }
+  chrome: { id: 'chrome', name: 'chrome', cost: 20, color: '#f472b6', desc: '×1.6 multiplicative score when this slot rolls a digit (0-9).' }
 };

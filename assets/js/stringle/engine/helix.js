@@ -20,7 +20,7 @@ export const STAR_TYPES = [
   { id: 'soul', name: 'Soul Star', symbol: '◈', color: '#facc15', baseBonus: 0.20, desc: 'Soul Gain' },
   { id: 'phantasm', name: 'Phantasm Star', symbol: '✧', color: '#c084fc', baseBonus: 0.25, desc: 'Phantasm Gain' },
   { id: 'nova', name: 'Nova Star', symbol: '☀', color: '#4ade80', baseBonus: 0.35, desc: 'Boosts adjacent stars' },
-  { id: 'generator', name: 'Generator Star', symbol: '⚡', color: '#38bdf8', baseBonus: 1.0, desc: 'Generates Star Fragments/s', requires100Hx: true }
+  { id: 'generator', name: 'Generator Star', symbol: '⚡', color: '#38bdf8', baseBonus: 0.25, desc: 'Generates Star Fragments/s', requires100Hx: true }
 ];
 
 export const PROMOTE_COSTS = {
@@ -65,9 +65,9 @@ export const SF_UPGRADES = [
   {
     id: 'sfAmp',
     name: 'fragment condenser',
-    desc: 'doubles Star Fragment (SF) generation from Generator Stars per level.',
-    baseCost: 20,
-    costScale: 2.6,
+    desc: 'multiplies Star Fragment (SF) generation from Generator Stars by 1.5x per level.',
+    baseCost: 30,
+    costScale: 3.2,
     maxLevel: 20
   },
   {
@@ -140,9 +140,9 @@ export const HELIX_UPGRADES = [
   {
     id: 'helixAmp',
     name: 'helix amplifier',
-    desc: 'multiplies Helix (HX) earned on Helix resets by 1.6x per level.',
+    desc: 'multiplies Helix (HX) earned on Helix resets by 1.35x per level.',
     baseCost: 15,
-    costScale: 2.4,
+    costScale: 2.5,
     maxLevel: 25
   },
   {
@@ -213,7 +213,9 @@ export function isGeneratorUnlocked(state) {
 }
 
 export function getStarForgeCost(state) {
-  return Math.max(5, STAR_FORGE_COST - (state.sfUpgrades?.forgeDiscount || 0));
+  const base = Math.max(5, STAR_FORGE_COST - (state.sfUpgrades?.forgeDiscount || 0));
+  const slotted = Array.isArray(state.starChart) ? state.starChart.filter(Boolean).length : 0;
+  return Math.floor(base * Math.pow(1.35, slotted));
 }
 
 export function getHelixUpgradeCost(id, level) {
@@ -240,13 +242,13 @@ export function getHelixAmpMult(state) {
   const activeConst = getActiveConstellations(state);
   const haloMult = activeConst.includes('ring') ? 3 : 1;
   const astralMult = hasAstralMilestone(state, 1) ? 3 : 1;
-  return D(1.6).pow(state.helixUpgrades?.helixAmp || 0).mul(haloMult).mul(astralMult);
+  return D(1.35).pow(state.helixUpgrades?.helixAmp || 0).mul(haloMult).mul(astralMult);
 }
 
 export function getPendingHelix(state) {
   const ph = D(state.phantasm || 0);
   if (ph.lt(1000)) return D(0);
-  const base = ph.div(100).pow(0.65).mul(5);
+  const base = ph.div(1000).pow(0.55).mul(10);
   return base.mul(getHelixAmpMult(state)).floor();
 }
 
@@ -388,7 +390,7 @@ export function getStarChartBonuses(state) {
   let scoreMult = D(1 + scoreAdd).mul(supernovaMult);
   let soulMult = D(1 + soulAdd).mul(supernovaMult);
   let phantasmMult = D(1 + phantasmAdd).mul(supernovaMult);
-  let sfRate = D(sfPerSec).mul(D(2).pow(state.sfUpgrades?.sfAmp || 0)).mul(getNebulaSfMult(state)).mul(supernovaMult);
+  let sfRate = D(sfPerSec).mul(D(1.5).pow(state.sfUpgrades?.sfAmp || 0)).mul(getNebulaSfMult(state)).mul(supernovaMult);
 
   if (activeConst.includes('cross')) {
     scoreMult = scoreMult.mul(2.5);
